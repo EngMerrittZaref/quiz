@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class Quiz</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span><div>Class Quiz<small id="classLabel">Live game</small></div></div>
+  <button class="btn small ghost hidden" id="switchBtn" type="button">Switch player</button>
+</header>
+<main class="wrap">
+
+  <section id="nameView" class="hidden">
+    <div class="center" style="margin-top:8px">
+      <h1 id="nameTitle">What is your name?</h1>
+      <p class="muted">Your teacher will see this name on the board.</p>
+    </div>
+    <form class="card stack" id="nameForm" novalidate>
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="off" maxlength="24" placeholder="e.g. Mina" required>
+      <p class="note hidden" id="nameError"></p>
+      <button class="btn" type="submit" id="nameBtn">Let's play</button>
+    </form>
+  </section>
+
+  <section id="lobbyView" class="hidden center">
+    <div class="card">
+      <p class="pill" id="lobbyClass">Class</p>
+      <h1 style="margin-top:12px">You're in!</h1>
+      <p class="muted" id="lobbyName">Waiting for your teacher to start...</p>
+      <p class="big-code" id="lobbyCount">0</p>
+      <p class="muted">players joined</p>
+    </div>
+    <p class="note">Keep this page open. The questions will appear here.</p>
+  </section>
+
+  <section id="quizView" class="hidden">
+    <div class="scorebar">
+      <span class="me" id="qName">You</span>
+      <span id="qScore">0 pts</span>
+      <span id="qRank">#1</span>
+    </div>
+    <div class="card">
+      <p class="qnum" id="qNum">Question 1</p>
+      <p class="qtext" id="qText"></p>
+      <div class="timer"><span id="qBar" style="width:100%"></span></div>
+      <p class="muted" id="qTime">20s</p>
+      <div id="options"></div>
+      <p class="note hidden" id="feedback"></p>
+    </div>
+    <div class="card tight">
+      <h3>Leaderboard</h3>
+      <ul class="lb" id="lb"></ul>
+    </div>
+  </section>
+
+  <section id="endView" class="hidden center">
+    <div class="card">
+      <h1>Great game!</h1>
+      <p class="muted" id="endLine">Final results</p>
+      <ul class="lb" id="endLb"></ul>
+      <button class="btn ghost" type="button" onclick="location.href='index.html'">Join another quiz</button>
+    </div>
+  </section>
+
+  <p class="note bad hidden" id="fatal"></p>
+</main>
+<script src="js/api.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>

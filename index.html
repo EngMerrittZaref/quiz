@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class Quiz</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span><div>Class Quiz<small>Live games for your class</small></div></div>
+</header>
+<main class="wrap">
+  <div class="center" style="margin-top:10px">
+    <h1>Join the quiz</h1>
+    <p class="muted">Type the 6-digit code your teacher wrote on the board.</p>
+  </div>
+  <form class="card stack" id="codeForm" novalidate>
+    <label for="code">Class code</label>
+    <input id="code" class="code-in" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" required>
+    <p class="note hidden" id="codeError"></p>
+    <button class="btn" type="submit" id="codeBtn">Join</button>
+  </form>
+  <p class="center muted" id="savedName"></p>
+  <div class="foot"><a href="host.html">Teacher? Open the teacher area</a></div>
+</main>
+<script src="js/api.js"></script>
+<script>
+(function () {
+  var codeInput = $('code'), form = $('codeForm'), btn = $('codeBtn'), err = $('codeError');
+  var saved = load('cq_name');
+  if (saved) { $('savedName').textContent = 'This device plays as ' + saved + '.'; }
+
+  var fromUrl = new URLSearchParams(location.search).get('code');
+  if (fromUrl) { codeInput.value = fromUrl.replace(/\D/g, '').slice(0, 6); }
+
+  codeInput.addEventListener('input', function () {
+    codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+  });
+  codeInput.focus();
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError(err);
+    var code = codeInput.value.trim();
+    if (code.length !== 6) { showError(err, 'The code is 6 digits.'); return; }
+    btn.disabled = true; btn.textContent = 'Checking...';
+    try {
+      var info = await rpc('qz_peek', { p_code: code });
+      if (info.status === 'ended') { showError(err, 'That quiz has already ended.'); return; }
+      location.href = 'play.html?code=' + encodeURIComponent(code);
+    } catch (ex) {
+      showError(err, ex.message);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Join';
+    }
+  });
+})();
+</script>
+</body>
+</html>

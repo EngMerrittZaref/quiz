@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class Quiz - Teacher</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span><div>Class Quiz<small>Teacher area</small></div></div>
+  <button class="btn small ghost hidden" id="logoutBtn" type="button">Log out</button>
+</header>
+<main class="wrap">
+
+  <section id="gateView" class="hidden">
+    <div class="center" style="margin-top:8px">
+      <h1 id="gateTitle">Teacher passcode</h1>
+      <p class="muted" id="gateSub">Enter your passcode to open your classes.</p>
+    </div>
+    <form class="card stack" id="gateForm" novalidate>
+      <label for="pass">Passcode</label>
+      <input id="pass" type="password" autocomplete="off" placeholder="At least 6 characters">
+      <label for="pass2" id="pass2Label" class="hidden">Repeat the passcode</label>
+      <input id="pass2" class="hidden" type="password" autocomplete="off">
+      <p class="note hidden" id="gateError"></p>
+      <button class="btn" type="submit" id="gateBtn">Continue</button>
+    </form>
+    <p class="note">This passcode keeps students out of your classes. Keep it to yourself. If you forget it, ask me to reset it.</p>
+  </section>
+
+  <section id="classesView" class="hidden">
+    <div class="split" style="margin:8px 0 14px">
+      <div><h1 style="margin:0">My classes</h1><p class="muted" style="margin:4px 0 0" id="classCount"></p></div>
+    </div>
+    <form class="card tight" id="newClassForm">
+      <label for="newClassName">Add a class</label>
+      <div class="row">
+        <input id="newClassName" type="text" maxlength="40" placeholder="Class name, e.g. 7B" autocomplete="off">
+        <button class="btn" type="submit" style="flex:0 0 auto;width:auto">Add</button>
+      </div>
+      <p class="note hidden" id="newClassError"></p>
+    </form>
+    <div id="classList"></div>
+  </section>
+
+  <section id="classView" class="hidden">
+    <button class="btn small ghost" type="button" id="backBtn" style="margin-bottom:12px">All classes</button>
+    <div class="split">
+      <h1 style="margin:0" id="className">Class</h1>
+      <div class="row" style="flex:0 0 auto">
+        <button class="btn small ghost" type="button" id="renameBtn">Rename</button>
+        <button class="btn small danger" type="button" id="deleteClassBtn">Delete</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Play</h2>
+      <p class="muted" id="playHint">Start a live session for this class.</p>
+      <button class="btn gold" type="button" id="startSessionBtn">Start a live session</button>
+    </div>
+
+    <div class="card">
+      <div class="split"><h2 style="margin:0">Questions</h2><span class="pill" id="qCount">0</span></div>
+      <div id="questionList" style="margin-top:8px"></div>
+      <div class="hr"></div>
+      <h3 id="formTitle">Add a question</h3>
+      <form id="questionForm" class="stack">
+        <div class="row" id="kindRow">
+          <button type="button" class="chip on" data-kind="mcq">Multiple choice</button>
+          <button type="button" class="chip" data-kind="tf">True or false</button>
+        </div>
+        <div>
+          <label for="qBody">Question</label>
+          <textarea id="qBody" placeholder="Type the question here"></textarea>
+        </div>
+        <div>
+          <label>Answers (tap the circle to mark the correct one)</label>
+          <div id="optionRows"></div>
+          <button type="button" class="btn small ghost" id="addOptionBtn">Add another answer</button>
+        </div>
+        <div>
+          <label>Time for this question</label>
+          <div class="row" id="secRow"></div>
+        </div>
+        <p class="note hidden" id="qError"></p>
+        <div class="row">
+          <button class="btn" type="submit" id="saveQBtn">Save question</button>
+          <button class="btn ghost hidden" type="button" id="cancelEditBtn" style="flex:0 0 auto;width:auto">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Past sessions</h2>
+      <div id="sessionList"><p class="muted">No sessions played yet.</p></div>
+    </div>
+  </section>
+
+  <section id="liveView" class="hidden">
+    <div class="split" style="margin-bottom:10px">
+      <div><span class="pill gold" id="liveClass">Class</span></div>
+      <button class="btn small ghost" type="button" id="leaveBtn">Back to class</button>
+    </div>
+    <div class="card center">
+      <p class="muted" style="margin:0">Students go to</p>
+      <p class="join-url" id="joinUrl">engmerrittzaref.github.io/quiz</p>
+      <p class="muted" style="margin:10px 0 0">and type this code</p>
+      <p class="big-code" id="liveCode">000000</p>
+      <p class="muted"><span id="livePlayers">0</span> players joined</p>
+    </div>
+
+    <div class="card" id="lobbyCard">
+      <h2>Players</h2>
+      <div class="players" id="playerChips"><span class="muted">Nobody yet. Read the code out to the class.</span></div>
+      <div class="hr"></div>
+      <h3>Start a question</h3>
+      <div id="startList"></div>
+    </div>
+
+    <div class="card hidden" id="runCard">
+      <p class="qnum" id="runNum">Question 1</p>
+      <p class="qtext" id="runBody"></p>
+      <div class="timer"><span id="runBar" style="width:100%"></span></div>
+      <p class="muted" id="runTime"></p>
+      <div id="runOptions"></div>
+      <p class="note" id="runStats"></p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn gold" type="button" id="revealBtn">Show the answer</button>
+        <button class="btn ghost hidden" type="button" id="nextBtn">Next question</button>
+        <button class="btn ghost hidden" type="button" id="finishBtn">Finish and show the winner</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="boardCard">
+      <h2 id="boardTitle">Leaderboard</h2>
+      <ul class="lb" id="hostBoard"></ul>
+      <button class="btn ghost" type="button" id="backToClassBtn">Back to class</button>
+    </div>
+  </section>
+
+  <p class="note bad hidden" id="fatal"></p>
+</main>
+<script src="js/api.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>

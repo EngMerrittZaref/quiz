@@ -1,0 +1,216 @@
+(function () {
+  var code = (new URLSearchParams(location.search).get('code') || '').replace(/\D/g, '');
+  if (!code) { location.href = 'index.html'; return; }
+
+  var playerKey = 'cq_player_' + code;
+  var token = null, myName = null, state = null, answering = false, poll = null;
+  var info = null;
+
+  var views = ['nameView', 'lobbyView', 'quizView', 'endView'];
+  function view(name) {
+    views.forEach(function (v) { $(v).classList.toggle('hidden', v !== name); });
+  }
+
+  async function boot() {
+    try { info = await rpc('qz_peek', { p_code: code }); }
+    catch (ex) { fatal(ex.message); return; }
+    $('classLabel').textContent = 'Class ' + info.class_name;
+
+    var saved = load(playerKey);
+    if (saved && saved.token) {
+      token = saved.token; myName = saved.name;
+      try { state = await rpc('qz_player_state', { p_code: code, p_token: token }); render(); startPolling(); return; }
+      catch (ex) { drop(playerKey); token = null; }
+    }
+    openNameView();
+  }
+
+  function fatal(message) {
+    $('fatal').textContent = message;
+    $('fatal').classList.remove('hidden');
+    $('switchBtn').classList.add('hidden');
+    views.forEach(function (v) { $(v).classList.add('hidden'); });
+  }
+
+  function openNameView() {
+    view('nameView');
+    $('switchBtn').classList.add('hidden');
+    $('nameTitle').textContent = 'Join class ' + info.class_name;
+    var remembered = load('cq_name');
+    if (remembered) { $('name').value = remembered; }
+    $('name').focus();
+  }
+
+  $('nameForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError($('nameError'));
+    var name = $('name').value.trim();
+    if (!name) { showError($('nameError'), 'Type your name first.'); return; }
+    $('nameBtn').disabled = true; $('nameBtn').textContent = 'Joining...';
+    try {
+      var res = await rpc('qz_join', { p_code: code, p_name: name });
+      token = res.token; myName = res.name;
+      save(playerKey, { token: token, name: myName });
+      save('cq_name', myName);
+      state = await rpc('qz_player_state', { p_code: code, p_token: token });
+      render(); startPolling();
+    } catch (ex) {
+      showError($('nameError'), ex.message);
+    } finally {
+      $('nameBtn').disabled = false; $('nameBtn').textContent = "Let's play";
+    }
+  });
+
+  $('switchBtn').addEventListener('click', function () {
+    if (!confirm('Switch to a different player on this device?')) return;
+    drop(playerKey); drop('cq_name');
+    token = null; myName = null; state = null;
+    if (poll) { clearInterval(poll); poll = null; }
+    openNameView();
+  });
+
+  function startPolling() {
+    if (poll) return;
+    poll = setInterval(tick, 1500);
+  }
+
+  async function tick() {
+    if (!token) return;
+    try {
+      var next = await rpc('qz_player_state', { p_code: code, p_token: token });
+      state = next;
+      render();
+    } catch (ex) {
+      if (/cannot find you/i.test(ex.message)) { drop(playerKey); token = null; openNameView(); }
+    }
+  }
+
+  function render() {
+    if (!state) return;
+    $('switchBtn').classList.remove('hidden');
+    if (state.status === 'ended') return renderEnd();
+    if (state.status === 'lobby') return renderLobby();
+    renderQuestion();
+  }
+
+  function renderLobby() {
+    view('lobbyView');
+    $('lobbyClass').textContent = 'Class ' + state.class_name;
+    $('lobbyName').textContent = 'Hi ' + state.name + '! Waiting for your teacher to start...';
+    $('lobbyCount').textContent = state.players_count;
+  }
+
+  function renderEnd() {
+    view('endView');
+    $('endLine').textContent = state.name + ', you finished #' + state.rank + ' with ' + state.score + ' points.';
+    fillBoard($('endLb'), state.leaderboard);
+  }
+
+  function fillBoard(list, rows) {
+    list.innerHTML = '';
+    (rows || []).forEach(function (p, i) {
+      var li = document.createElement('li');
+      if (p.me) li.className = 'me';
+      var r = document.createElement('span'); r.className = 'rank'; r.textContent = i + 1;
+      var n = document.createElement('span'); n.textContent = p.name + (p.me ? ' (you)' : '');
+      var s = document.createElement('span'); s.className = 'sc'; s.textContent = p.score;
+      li.appendChild(r); li.appendChild(n); li.appendChild(s);
+      list.appendChild(li);
+    });
+  }
+
+  function renderQuestion() {
+    view('quizView');
+    var q = state.question;
+    $('qName').textContent = state.name;
+    $('qScore').textContent = state.score + ' pts';
+    $('qRank').textContent = '#' + state.rank + ' of ' + state.players_count;
+    if (!q) { $('qText').textContent = 'Get ready...'; $('options').innerHTML = ''; return; }
+    $('qNum').textContent = 'Question ' + (q.position + 1) + '  •  ' + (q.kind === 'tf' ? 'True or false' : 'Pick one');
+    $('qText').textContent = q.body;
+    var answered = state.my_choice !== null && state.my_choice !== undefined;
+    if (state.status === 'reveal') answered = true;
+
+    var host = $('options');
+    host.innerHTML = '';
+    q.options.forEach(function (text, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      var letter = document.createElement('span'); letter.className = 'letter';
+      letter.textContent = q.kind === 'tf' ? (i === 0 ? '✓' : '✕') : String.fromCharCode(65 + i);
+      var label = document.createElement('span'); label.textContent = text;
+      b.appendChild(letter); b.appendChild(label);
+      if (answered && state.my_choice === i) b.classList.add('picked');
+      if (state.status === 'reveal' && state.correct_index !== null) {
+        if (i === state.correct_index) b.classList.add('is-correct');
+        else if (state.my_choice === i) b.classList.add('is-wrong');
+      }
+      b.disabled = answered || state.status !== 'question';
+      b.addEventListener('click', function () { answer(i); });
+      host.appendChild(b);
+    });
+
+    var fb = $('feedback');
+    fb.classList.add('hidden');
+    if (state.status === 'reveal') {
+      if (state.my_choice === null || state.my_choice === undefined) {
+        fb.className = 'note'; fb.textContent = 'No answer this time.'; fb.classList.remove('hidden');
+      } else if (state.my_correct) {
+        fb.className = 'note ok'; fb.textContent = 'Correct! +' + state.my_points + ' points'; fb.classList.remove('hidden');
+      } else {
+        fb.className = 'note bad'; fb.textContent = 'Not this time. The correct answer is highlighted.'; fb.classList.remove('hidden');
+      }
+    } else if (answered) {
+      fb.className = 'note ok'; fb.textContent = 'Locked in! Wait for the answer.'; fb.classList.remove('hidden');
+    }
+    fillBoard($('lb'), state.leaderboard);
+    startTimer();
+  }
+
+  var timerId = null;
+  function startTimer() {
+    if (timerId) clearInterval(timerId);
+    function step() {
+      if (!state || state.status !== 'question') {
+        $('qBar').style.width = '0%'; $('qTime').textContent = 'Time is up';
+        clearInterval(timerId); timerId = null; return;
+      }
+      var ms = timeLeft(state.ends_at, state.server_now, Date.now());
+      var total = (state.question ? state.question.seconds : 20) * 1000;
+      var pct = total ? Math.max(0, Math.min(100, (ms / total) * 100)) : 0;
+      $('qBar').style.width = pct + '%';
+      $('qTime').textContent = Math.ceil(ms / 1000) + 's';
+      if (ms <= 0) {
+        $('qBar').style.width = '0%'; $('qTime').textContent = 'Time is up';
+        Array.prototype.forEach.call(document.querySelectorAll('.opt'), function (b) { b.disabled = true; });
+        clearInterval(timerId); timerId = null;
+      }
+    }
+    step();
+    timerId = setInterval(step, 250);
+  }
+
+  async function answer(choice) {
+    if (answering || !state || state.status !== 'question') return;
+    answering = true;
+    try {
+      var res = await rpc('qz_answer', { p_code: code, p_token: token, p_choice: choice });
+      if (res.ok) {
+        state.my_choice = choice; state.my_correct = res.correct; state.my_points = res.points; state.score = res.score;
+      } else if (res.reason === 'time') {
+        $('feedback').className = 'note bad';
+        $('feedback').textContent = "Time's up for this question.";
+        $('feedback').classList.remove('hidden');
+      }
+      await tick();
+    } catch (ex) {
+      $('feedback').className = 'note bad'; $('feedback').textContent = ex.message;
+      $('feedback').classList.remove('hidden');
+    } finally {
+      answering = false;
+    }
+  }
+
+  boot();
+})();
