@@ -102,6 +102,12 @@
     }
   });
 
+  function openMe() {
+    if (!token) return;
+    $('meBtn').click();
+  }
+  $('meBtn2').addEventListener('click', function () { openMe(); });
+
   $('meBtn').addEventListener('click', async function () {
     if (!token) return;
     try {
