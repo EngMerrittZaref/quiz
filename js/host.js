@@ -14,6 +14,10 @@
   var awardCloseTimer = null;
   var classThemes = {};
   var THEMES = [
+    { key: 'nectarine', label: 'Nectarine', sw: '#D7897F' },
+    { key: 'peche', label: 'Pêche', sw: '#F9B95C' },
+    { key: 'menthe', label: 'Menthe', sw: '#96C7B3' },
+    { key: 'lagune', label: 'Lagune', sw: '#6398A9' },
     { key: 'teal', label: 'Teal', sw: '#0e7c86' },
     { key: 'sunny', label: 'Sunny', sw: '#e8590c' },
     { key: 'bubblegum', label: 'Bubblegum', sw: '#d6336c' },
