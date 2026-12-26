@@ -189,9 +189,13 @@
       var max = Math.max.apply(null, per.map(function (x) { return x.points; }).concat([1]));
       per.forEach(function (c) {
         var b = document.createElement('div'); b.className = 'b';
-        var i = document.createElement('i'); i.style.height = Math.round((c.points / max) * 100) + '%';
+        var num = document.createElement('small');
+        num.style.cssText = 'font-size:10px;font-weight:900;color:var(--teal-dark)';
+        num.textContent = c.points || '';
+        var i = document.createElement('i');
+        i.style.height = (c.points ? Math.max(8, Math.round((c.points / max) * 100)) : 2) + '%';
         var sp = document.createElement('span'); sp.textContent = c.name;
-        b.appendChild(i); b.appendChild(sp);
+        b.appendChild(num); b.appendChild(i); b.appendChild(sp);
         bars.appendChild(b);
       });
       if (!per.length) bars.innerHTML = '<p class="muted">No classes yet.</p>';
