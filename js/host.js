@@ -16,6 +16,7 @@
   var palettes = [];
   var rules = [];
   var ruleEditing = null;
+  var newStudentGender = null;
   var THEMES = [
     { key: 'nectarine', label: 'Nectarine', sw: '#D7897F' },
     { key: 'peche', label: 'Pêche', sw: '#F9B95C' },
@@ -170,7 +171,9 @@
     $('className').textContent = c.name;
     var girls = c.students.filter(function (x) { return x.gender === 'girl'; }).length;
     var boys = c.students.filter(function (x) { return x.gender === 'boy'; }).length;
-    $('classHeadcount').textContent = c.students.length + ' students  •  ' + boys + ' boys  •  ' + girls + ' girls';
+    var unknown = c.students.length - boys - girls;
+    $('classHeadcount').textContent = c.students.length + ' students  •  ' + boys + ' boys  •  ' + girls + ' girls' +
+      (unknown > 0 ? '  •  ' + unknown + ' not set' : '');
     $('qCount').textContent = c.questions.length;
     $('studentCount').textContent = c.students.length;
     $('playHint').textContent = c.questions.length
@@ -388,13 +391,22 @@
     } catch (ex) { alert(ex.message); }
   });
 
+  Array.prototype.forEach.call($('studentGenderRow').children, function (b) {
+    b.addEventListener('click', function () {
+      newStudentGender = (newStudentGender === b.dataset.gender) ? null : b.dataset.gender;
+      Array.prototype.forEach.call($('studentGenderRow').children, function (x) {
+        x.classList.toggle('on', x.dataset.gender === newStudentGender);
+      });
+    });
+  });
+
   $('studentForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     hideError($('studentError'));
     var name = $('studentName').value.trim();
     if (!name) { showError($('studentError'), 'Type the student name.'); return; }
     try {
-      await rpc('qz_student_add', { p_token: token, p_class_id: currentClass.id, p_name: name });
+      await rpc('qz_student_add', { p_token: token, p_class_id: currentClass.id, p_name: name, p_gender: newStudentGender });
       $('studentName').value = '';
       await openClass(currentClass.id);
     } catch (ex) { showError($('studentError'), ex.message); }
