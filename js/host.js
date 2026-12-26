@@ -172,7 +172,9 @@
     var girls = c.students.filter(function (x) { return x.gender === 'girl'; }).length;
     var boys = c.students.filter(function (x) { return x.gender === 'boy'; }).length;
     var unknown = c.students.length - boys - girls;
-    $('classHeadcount').textContent = c.students.length + ' students  •  ' + boys + ' boys  •  ' + girls + ' girls' +
+    function pl(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+    $('classHeadcount').textContent = pl(c.students.length, 'student', 'students') + '  •  ' +
+      pl(boys, 'boy', 'boys') + '  •  ' + pl(girls, 'girl', 'girls') +
       (unknown > 0 ? '  •  ' + unknown + ' not set' : '');
     $('qCount').textContent = c.questions.length;
     $('studentCount').textContent = c.students.length;
@@ -393,7 +395,7 @@
 
   Array.prototype.forEach.call($('studentGenderRow').children, function (b) {
     b.addEventListener('click', function () {
-      newStudentGender = (newStudentGender === b.dataset.gender) ? null : b.dataset.gender;
+      newStudentGender = b.dataset.gender;
       Array.prototype.forEach.call($('studentGenderRow').children, function (x) {
         x.classList.toggle('on', x.dataset.gender === newStudentGender);
       });
@@ -408,6 +410,8 @@
     try {
       await rpc('qz_student_add', { p_token: token, p_class_id: currentClass.id, p_name: name, p_gender: newStudentGender });
       $('studentName').value = '';
+      newStudentGender = null;
+      Array.prototype.forEach.call($('studentGenderRow').children, function (x) { x.classList.remove('on'); });
       await openClass(currentClass.id);
     } catch (ex) { showError($('studentError'), ex.message); }
   });
