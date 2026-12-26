@@ -167,7 +167,7 @@
       var d = await rpc('qz_teacher_dashboard', { p_token: token });
       var att = d.present + d.absent;
       var rate = att ? Math.round((d.present / att) * 100) : 0;
-      $('greetLine').textContent = d.classes + ' classes, ' + d.students + ' students, ' + d.sessions + ' lessons played' +
+      $('greetLine').textContent = d.classes + ' classes, ' + d.students + ' students, ' + d.sessions + (d.sessions === 1 ? ' lesson played' : ' lessons played') +
         (d.term_weeks ? ' · term is ' + d.term_weeks + ' study weeks' : ' · add the number of study weeks to get term percentages');
       $('dashStats').innerHTML = '';
       [
@@ -175,7 +175,7 @@
         ['Attendance', (d.term_rate == null ? '—' : d.term_rate + '%') + ' term',
           'This week ' + (d.week_rate == null ? '—' : d.week_rate + '%') + ' · ' + d.present + ' present · ' + d.absent + ' absent'],
         ['Points', d.points, d.positive + ' positive · ' + d.negative + ' negative marks'],
-        ['Lessons', d.sessions, d.classes + ' classes running']
+        ['Lessons', d.sessions, 'across ' + d.classes + ' classes']
       ].forEach(function (row) {
         var el = document.createElement('div');
         el.className = 'stat';
@@ -187,7 +187,8 @@
       });
       var bars = $('dashBars');
       bars.innerHTML = '';
-      var per = (d.per_class || []).slice().sort(function (a, b) { return b.points - a.points; }).slice(0, 8);
+      var per = (d.per_class || []).filter(function (c) { return c.students > 0; })
+        .sort(function (a, b) { return b.points - a.points; }).slice(0, 8);
       var max = Math.max.apply(null, per.map(function (x) { return x.points; }).concat([1]));
       per.forEach(function (c) {
         var b = document.createElement('div'); b.className = 'b';
@@ -200,7 +201,7 @@
         b.appendChild(num); b.appendChild(i); b.appendChild(sp);
         bars.appendChild(b);
       });
-      if (!per.length) bars.innerHTML = '<p class="muted">No classes yet.</p>';
+      if (!per.length) bars.innerHTML = '<p class="muted">No classes with students yet.</p>';
       var total = d.girls + d.boys;
       var gp = total ? Math.round((d.girls / total) * 360) : 0;
       $('dashDonut').style.background = 'conic-gradient(#d6336c 0 ' + gp + 'deg, #1c7ed6 ' + gp + 'deg 360deg)';

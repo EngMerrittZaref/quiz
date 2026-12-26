@@ -139,11 +139,12 @@
         var rt = document.createElement('small'); rt.textContent = (r.points > 0 ? '+' : '') + r.points;
         row.appendChild(l); row.appendChild(rt); rec.appendChild(row);
       });
+      viewingMe = true;
       view('meView');
     } catch (ex) { alert(ex.message); }
   });
 
-  $('meBack').addEventListener('click', function () { render(); });
+  $('meBack').addEventListener('click', function () { viewingMe = false; render(); });
 
   $('switchBtn').addEventListener('click', function () {
     if (!confirm('Switch to a different player on this device?')) return;
@@ -190,7 +191,7 @@
   }
 
   function render() {
-    if (!state) return;
+    if (!state || viewingMe) return;
     $('switchBtn').classList.remove('hidden');
     if (state.palette) applyPalette(state.palette);
     checkBonus();
