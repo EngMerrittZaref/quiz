@@ -143,6 +143,13 @@
     });
   }
 
+  $('togglePalettes').addEventListener('click', function () {
+    var card = $('paletteCard');
+    var opening = card.classList.contains('hidden');
+    card.classList.toggle('hidden', !opening);
+    if (opening) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   $('newClassForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     hideError($('newClassError'));
