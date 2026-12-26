@@ -43,7 +43,24 @@
       </div>
       <p class="note hidden" id="newClassError"></p>
     </form>
-    <div id="classList"></div>
+    <div class="classGrid" id="classList"></div>
+
+    <div class="card">
+      <h2>My rules</h2>
+      <p class="muted" style="margin:6px 0 10px">These show on the page students open before they join. Add, edit, reorder or hide them. Only you can write them.</p>
+      <div id="ruleList"></div>
+      <form id="ruleForm" class="stack" style="margin-top:12px">
+        <div>
+          <label for="ruleBody">Rule</label>
+          <input id="ruleBody" type="text" maxlength="300" placeholder="e.g. Raise your hand before answering" autocomplete="off">
+        </div>
+        <p class="note hidden" id="ruleError"></p>
+        <div class="row">
+          <button class="btn" type="submit" id="ruleSave">Add rule</button>
+          <button class="btn ghost hidden" type="button" id="ruleCancel" style="flex:0 0 auto;width:auto">Cancel</button>
+        </div>
+      </form>
+    </div>
 
     <div class="card">
       <h2>Student colours</h2>

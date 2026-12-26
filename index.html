@@ -24,6 +24,10 @@
     <button class="btn" type="submit" id="codeBtn">Join</button>
   </form>
   <p class="center muted" id="savedName"></p>
+  <section class="card hidden" id="rulesCard">
+    <h2>Class rules</h2>
+    <ol class="rulesBox" id="rulesList"></ol>
+  </section>
   <div class="foot"><a href="host.html">Teacher? Open the teacher area</a></div>
 </main>
 <script src="js/api.js"></script>
@@ -40,6 +44,17 @@
     codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
   });
   codeInput.focus();
+
+  rpc('qz_rules_public').then(function (rules) {
+    if (!rules || !rules.length) return;
+    var box = $('rulesList');
+    rules.forEach(function (r) {
+      var li = document.createElement('li');
+      li.textContent = r.body;
+      box.appendChild(li);
+    });
+    $('rulesCard').classList.remove('hidden');
+  }).catch(function () {});
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();

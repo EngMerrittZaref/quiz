@@ -14,6 +14,8 @@
   var awardCloseTimer = null;
   var classThemes = {};
   var palettes = [];
+  var rules = [];
+  var ruleEditing = null;
   var THEMES = [
     { key: 'nectarine', label: 'Nectarine', sw: '#D7897F' },
     { key: 'peche', label: 'Pêche', sw: '#F9B95C' },
@@ -46,11 +48,13 @@
       classes = await rpc('qz_classes', { p_token: token });
       behaviors = await rpc('qz_behaviors', { p_token: token });
       palettes = await rpc('qz_palettes', { p_token: token });
+      rules = await rpc('qz_rules', { p_token: token });
       var themed = await rpc('qz_themes', { p_token: token });
       classThemes = {};
       themed.forEach(function (x) { classThemes[x.id] = x.theme; });
       renderClasses();
       renderPalettes();
+      renderRules();
       $('logoutBtn').classList.remove('hidden');
       view('classesView');
     } catch (ex) {
@@ -122,58 +126,18 @@
     host.innerHTML = '';
     $('classCount').textContent = classes.length + (classes.length === 1 ? ' class' : ' classes');
     classes.forEach(function (c) {
-      var card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'card';
-      card.style.cssText = 'width:100%;text-align:left;cursor:pointer;display:block';
-      var h = document.createElement('div');
-      h.className = 'split';
-      var name = document.createElement('h2'); name.style.margin = '0';
-      var dot = document.createElement('span'); dot.className = 'classDot';
-      var sw = (THEMES.filter(function (t) { return t.key === classThemes[c.id]; })[0] || THEMES[0]).sw;
-      dot.style.background = sw;
-      name.appendChild(dot);
-      name.appendChild(document.createTextNode(c.name));
-      var pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = c.students + ' students';
-      h.appendChild(name); h.appendChild(pill);
-      var meta = document.createElement('p');
-      meta.className = 'muted'; meta.style.margin = '6px 0 0';
-      meta.textContent = c.questions + ' questions • ' + c.sessions + ' sessions played' +
-        (c.last_played ? ' • last ' + new Date(c.last_played).toLocaleDateString() : '');
-      card.appendChild(h); card.appendChild(meta);
-      card.addEventListener('click', function () { openClass(c.id); });
-      host.appendChild(card);
-    });
-  }
-
-  function renderPalettes() {
-    var host = $('paletteList');
-    if (!host) return;
-    host.innerHTML = '';
-    palettes.forEach(function (p, i) {
-      var row = document.createElement('div');
-      row.className = 'palRow';
-      var sws = document.createElement('span'); sws.className = 'sws';
-      [p.c1, p.c2, p.c3].forEach(function (c) {
-        var d = document.createElement('i'); d.style.background = c; sws.appendChild(d);
-      });
-      var lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = 'Palette ' + p.slot;
-      row.appendChild(sws); row.appendChild(lbl);
-      [['girl', 'Girls'], ['boy', 'Boys'], ['unused', 'Unused']].forEach(function (opt) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'chip' + (p.audience === opt[0] ? ' on' : '');
-        b.textContent = opt[1];
-        b.addEventListener('click', async function () {
-          try {
-            await rpc('qz_palette_set', { p_token: token, p_id: p.id, p_audience: opt[0] });
-            palettes = await rpc('qz_palettes', { p_token: token });
-            renderPalettes();
-          } catch (ex) { alert(ex.message); }
-        });
-        row.appendChild(b);
-      });
-      host.appendChild(row);
+      var themeKey = classThemes[c.id] || 'teal';
+      var sw = (THEMES.filter(function (t) { return t.key === themeKey; })[0] || THEMES[0]).sw;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'classCircle' + (luminanceOf(sw) > 0.55 ? ' light' : '');
+      b.style.background = sw;
+      var nm = document.createElement('span'); nm.className = 'cname'; nm.textContent = c.name;
+      var mt = document.createElement('span'); mt.className = 'cmeta';
+      mt.textContent = c.students + (c.students === 1 ? ' student' : ' students');
+      b.appendChild(nm); b.appendChild(mt);
+      b.addEventListener('click', function () { openClass(c.id); });
+      host.appendChild(b);
     });
   }
 
