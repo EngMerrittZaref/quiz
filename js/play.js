@@ -136,9 +136,12 @@
       var li = document.createElement('li');
       if (p.me) li.className = 'me';
       var r = document.createElement('span'); r.className = 'rank'; r.textContent = i + 1;
+      var cell = document.createElement('span'); cell.className = 'nmcell';
+      cell.appendChild(avatarFor(p.name));
       var n = document.createElement('span'); n.textContent = p.name + (p.me ? ' (you)' : '');
+      cell.appendChild(n);
       var s = document.createElement('span'); s.className = 'sc'; s.textContent = p.score;
-      li.appendChild(r); li.appendChild(n); li.appendChild(s);
+      li.appendChild(r); li.appendChild(cell); li.appendChild(s);
       list.appendChild(li);
     });
   }
@@ -146,7 +149,9 @@
   function renderQuestion() {
     view('quizView');
     var q = state.question;
-    $('qName').textContent = state.name;
+    $('qName').innerHTML = '';
+    $('qName').appendChild(avatarFor(state.name));
+    $('qName').appendChild(document.createTextNode(' ' + state.name));
     $('qScore').textContent = state.score + ' pts';
     $('qTotal').textContent = (state.class_total === null || state.class_total === undefined)
       ? '' : 'total ' + state.class_total;

@@ -51,3 +51,15 @@ function timeLeft(endsAt, serverNow, nowMs) {
   var end = new Date(endsAt).getTime() + offset;
   return Math.max(0, end - nowMs);
 }
+
+var AVATAR_COLORS = ['#f76707', '#1c7ed6', '#0ca678', '#d6336c', '#7048e8', '#e8590c', '#0f9d58', '#b5179e'];
+function avatarFor(name) {
+  var span = document.createElement('span');
+  span.className = 'avatar';
+  var clean = String(name || '?').trim();
+  var hue = 0;
+  for (var i = 0; i < clean.length; i++) { hue = (hue * 31 + clean.charCodeAt(i)) % 997; }
+  span.style.background = AVATAR_COLORS[hue % AVATAR_COLORS.length];
+  span.textContent = clean ? clean.charAt(0).toUpperCase() : '?';
+  return span;
+}

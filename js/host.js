@@ -223,6 +223,7 @@
         try { await rpc('qz_student_delete', { p_token: token, p_id: st.id }); await openClass(currentClass.id); }
         catch (ex) { alert(ex.message); }
       });
+      card.appendChild(avatarFor(st.name));
       card.appendChild(nm); card.appendChild(tot); card.appendChild(rm);
       card.addEventListener('click', function () { openAward(st, null); });
       grid.appendChild(card);
@@ -622,7 +623,8 @@
       btn.type = 'button';
       btn.className = 'player';
       btn.style.cssText = 'border:none;font:inherit;cursor:pointer';
-      btn.textContent = p.name + (p.score ? ' • ' + p.score : '');
+      btn.appendChild(avatarFor(p.name));
+      btn.appendChild(document.createTextNode(p.name + (p.score ? ' • ' + p.score : '')));
       btn.addEventListener('click', function () {
         openAward({ id: p.student_id, name: p.name, total: 0 }, s.code);
       });
@@ -696,9 +698,12 @@
     (rows || []).forEach(function (p, i) {
       var li = document.createElement('li');
       var r = document.createElement('span'); r.className = 'rank'; r.textContent = i + 1;
+      var cell = document.createElement('span'); cell.className = 'nmcell';
+      cell.appendChild(avatarFor(p.name));
       var n = document.createElement('span'); n.textContent = p.name;
+      cell.appendChild(n);
       var s = document.createElement('span'); s.className = 'sc'; s.textContent = p.score;
-      li.appendChild(r); li.appendChild(n); li.appendChild(s);
+      li.appendChild(r); li.appendChild(cell); li.appendChild(s);
       list.appendChild(li);
     });
   }

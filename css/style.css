@@ -137,3 +137,16 @@ html[data-theme="berry"]{--teal:#b5179e;--teal-dark:#8a1178;--teal-soft:#fbe9f7;
 .brand .mark{flex:0 0 auto;display:block}
 body{background-image:radial-gradient(circle at 1px 1px, rgba(16,48,58,.055) 1px, transparent 0);background-size:22px 22px}
 .card{background-image:none}
+/* ---- AI / robotics motifs ---- */
+.btn{position:relative;overflow:hidden;background-image:linear-gradient(180deg,rgba(255,255,255,.20),rgba(0,0,0,.08))}
+.btn::before{content:'';position:absolute;top:5px;left:10px;right:10px;height:3px;pointer-events:none;opacity:.75;
+  background-image:radial-gradient(circle,rgba(255,255,255,.85) 1.2px,transparent 1.4px);background-size:11px 3px;background-repeat:repeat-x}
+.btn.ghost::before,.btn.danger::before{background-image:radial-gradient(circle,currentColor 1.2px,transparent 1.4px);opacity:.35}
+.btn.gold::before{background-image:radial-gradient(circle,rgba(255,255,255,.9) 1.2px,transparent 1.4px)}
+.card h2::before,.card h3::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;
+  background:var(--teal);-webkit-mask:var(--chipIcon) center/contain no-repeat;mask:var(--chipIcon) center/contain no-repeat}
+:root{--chipIcon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10v10H7z' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Cpath d='M3.5 9.5h3.5M3.5 14.5h3.5M17 9.5h3.5M17 14.5h3.5M9.5 3.5v3.5M14.5 3.5v3.5M9.5 17v3.5M14.5 17v3.5' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.avatar{width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.scorebar .who{display:flex;align-items:center;gap:8px}
+.lb .nmcell{display:flex;align-items:center;gap:9px;min-width:0}
+.player{display:inline-flex;align-items:center;gap:7px}
