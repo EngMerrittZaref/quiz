@@ -304,7 +304,7 @@
     try {
       var res = await rpc('qz_attendance_close', { p_token: token, p_code: liveCode });
       await refreshHost();
-      alert('Attendance closed. ' + res.absent_added + ' marked absent.');
+      alert('Attendance closed. ' + res.absent_added + ' marked absent. The Drive sheet updates within 15 minutes.');
     } catch (ex) { alert(ex.message); }
   });
 
