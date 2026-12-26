@@ -103,10 +103,10 @@ a{color:var(--teal)}
 .opt-edit input{flex:1}
 .opt-edit .pick{flex:0 0 auto}
 @media (min-width:640px){ .wrap{padding-top:26px} }
-.students{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.students{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .student{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;font-family:inherit;text-align:left}
 .student:active{border-color:var(--teal)}
-.student .nm{flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.student .nm{flex:1;min-width:0;font-weight:800;font-size:15px;white-space:nowrap;overflow:visible}
 .student .tot{font-weight:900;color:var(--teal-dark);background:var(--teal-soft);border-radius:999px;padding:2px 9px;font-size:14px}
 .student .rm{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 2px;line-height:1}
 .sheet{position:fixed;inset:0;background:rgba(16,48,58,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60;padding:0}
@@ -146,7 +146,7 @@ body{background-image:radial-gradient(circle at 1px 1px, rgba(16,48,58,.055) 1px
 .card h2::before,.card h3::before{content:'';display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;
   background:var(--teal);-webkit-mask:var(--chipIcon) center/contain no-repeat;mask:var(--chipIcon) center/contain no-repeat}
 :root{--chipIcon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10v10H7z' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3Cpath d='M3.5 9.5h3.5M3.5 14.5h3.5M17 9.5h3.5M17 14.5h3.5M9.5 3.5v3.5M14.5 3.5v3.5M9.5 17v3.5M14.5 17v3.5' stroke='%23000' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
-.avatar{width:26px;height:26px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.avatar{width:24px;height:24px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex:0 0 auto;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .scorebar .who{display:flex;align-items:center;gap:8px}
 .lb .nmcell{display:flex;align-items:center;gap:9px;min-width:0}
 .player{display:inline-flex;align-items:center;gap:7px}
