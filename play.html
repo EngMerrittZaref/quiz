@@ -54,6 +54,7 @@
       <span id="qScore">0 pts</span>
       <span id="qTotal" class="muted"></span>
       <span id="qRank">#1</span>
+      <button class="btn small ghost" type="button" id="meBtn" style="flex:0 0 auto">My progress</button>
     </div>
     <div class="card">
       <p class="qnum" id="qNum">Question 1</p>
@@ -66,6 +67,25 @@
     <div class="card tight">
       <h3>Leaderboard</h3>
       <ul class="lb" id="lb"></ul>
+    </div>
+  </section>
+
+
+  <section id="meView" class="hidden">
+    <button class="btn small ghost" type="button" id="meBack" style="margin-bottom:12px">Back to the game</button>
+    <div class="greet">
+      <h1 id="meHello">My progress</h1>
+      <p class="muted" id="meClass" style="margin:0"></p>
+    </div>
+    <div class="stats" id="meStats"></div>
+    <div class="listCard" style="margin-bottom:14px">
+      <h3>My level</h3>
+      <div class="miniRow"><span id="meLevelLabel">Level 1</span><small id="meLevelPts"></small></div>
+      <div class="levelBar"><i id="meLevelBar" style="width:0%"></i></div>
+    </div>
+    <div class="listCard">
+      <h3>My last marks</h3>
+      <div id="meRecent"></div>
     </div>
   </section>
 

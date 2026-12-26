@@ -8,7 +8,7 @@
   var token = null, myName = null, state = null, answering = false, poll = null;
   var info = null;
 
-  var views = ['nameView', 'lobbyView', 'quizView', 'endView'];
+  var views = ['nameView', 'lobbyView', 'quizView', 'endView', 'meView'];
   function view(name) {
     views.forEach(function (v) { $(v).classList.toggle('hidden', v !== name); });
   }
@@ -101,6 +101,43 @@
       $('nameBtn').disabled = false; $('nameBtn').textContent = 'Check in (+1 point)';
     }
   });
+
+  $('meBtn').addEventListener('click', async function () {
+    if (!token) return;
+    try {
+      var d = await rpc('qz_student_dashboard', { p_code: code, p_token: token });
+      $('meHello').textContent = 'Hi ' + d.name;
+      $('meClass').textContent = 'Class ' + d.class_name;
+      $('meStats').innerHTML = '';
+      [
+        ['Attendance', d.present, 'lessons you were present'],
+        ['Absence', d.absent, 'lessons you missed'],
+        ['Participation', d.participation, 'positive marks'],
+        ['Points', d.total, d.quiz_points + ' from quizzes']
+      ].forEach(function (row) {
+        var el = document.createElement('div'); el.className = 'stat';
+        var k = document.createElement('div'); k.className = 'k'; k.textContent = row[0];
+        var v = document.createElement('div'); v.className = 'v'; v.textContent = row[1];
+        var dd = document.createElement('div'); dd.className = 'd'; dd.textContent = row[2];
+        el.appendChild(k); el.appendChild(v); el.appendChild(dd);
+        $('meStats').appendChild(el);
+      });
+      $('meLevelLabel').textContent = 'Level ' + d.level;
+      $('meLevelPts').textContent = d.level_progress + ' / ' + d.level_points + ' to level ' + (d.level + 1);
+      $('meLevelBar').style.width = Math.round((d.level_progress / d.level_points) * 100) + '%';
+      var rec = $('meRecent');
+      rec.innerHTML = (d.recent && d.recent.length) ? '' : '<p class="muted">No marks yet.</p>';
+      (d.recent || []).forEach(function (r) {
+        var row = document.createElement('div'); row.className = 'miniRow';
+        var l = document.createElement('span'); l.textContent = r.label;
+        var rt = document.createElement('small'); rt.textContent = (r.points > 0 ? '+' : '') + r.points;
+        row.appendChild(l); row.appendChild(rt); rec.appendChild(row);
+      });
+      view('meView');
+    } catch (ex) { alert(ex.message); }
+  });
+
+  $('meBack').addEventListener('click', function () { render(); });
 
   $('switchBtn').addEventListener('click', function () {
     if (!confirm('Switch to a different player on this device?')) return;

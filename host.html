@@ -15,6 +15,51 @@
 </header>
 <main class="wrap">
 
+
+  <section id="dashView" class="hidden">
+    <div class="shell">
+      <aside class="side">
+        <div class="who"><span class="av">M</span><div><b>Merritt</b><small>AI &amp; robotics lab</small></div></div>
+        <nav>
+          <button class="navBtn on" type="button" data-go="dash">Dashboard</button>
+          <button class="navBtn" type="button" data-go="classes">Classes</button>
+          <button class="navBtn" type="button" data-go="rules">Our rules</button>
+          <button class="navBtn" type="button" data-go="palettes">Colour sets</button>
+        </nav>
+      </aside>
+      <div class="main2">
+        <div class="greet">
+          <h1>Welcome back, Merritt</h1>
+          <p class="muted" id="greetLine" style="margin:0">Here is your lab at a glance.</p>
+        </div>
+        <div class="stats" id="dashStats"></div>
+        <div class="grid2">
+          <div class="listCard">
+            <h3>Points by class</h3>
+            <div class="bars" id="dashBars"></div>
+          </div>
+          <div class="listCard">
+            <h3>Girls and boys</h3>
+            <div class="donutWrap">
+              <div class="donut" id="dashDonut"><b id="dashDonutN">0</b></div>
+              <div class="legend" id="dashLegend"></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="listCard">
+            <h3>Recent lessons</h3>
+            <div id="dashRecent"></div>
+          </div>
+          <div class="listCard">
+            <h3>Top students</h3>
+            <div id="dashTop"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="gateView" class="hidden">
     <div class="center" style="margin-top:8px">
       <h1 id="gateTitle">Teacher passcode</h1>

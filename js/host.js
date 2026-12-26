@@ -37,7 +37,7 @@
   }
   applyTheme('teal');
 
-  var views = ['gateView', 'classesView', 'classView', 'liveView'];
+  var views = ['gateView', 'dashView', 'classesView', 'classView', 'liveView'];
   function view(name) {
     views.forEach(function (v) { $(v).classList.toggle('hidden', v !== name); });
     window.scrollTo(0, 0);
@@ -57,7 +57,8 @@
       renderPalettes();
       renderRules();
       $('logoutBtn').classList.remove('hidden');
-      view('classesView');
+      await loadDashboard();
+      view('dashView');
     } catch (ex) {
       token = null; drop('cq_teacher'); gate();
     }
@@ -141,6 +142,81 @@
       b.addEventListener('click', function () { openClass(c.id); });
       host.appendChild(b);
     });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.navBtn'), function (b) {
+    b.addEventListener('click', async function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.navBtn'), function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      if (b.dataset.go === 'dash') { await loadDashboard(); view('dashView'); }
+      if (b.dataset.go === 'classes') { view('classesView'); }
+      if (b.dataset.go === 'rules') {
+        view('classesView');
+        $('ruleList').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      if (b.dataset.go === 'palettes') {
+        view('classesView');
+        $('paletteCard').classList.remove('hidden');
+        $('paletteCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  async function loadDashboard() {
+    try {
+      var d = await rpc('qz_teacher_dashboard', { p_token: token });
+      var att = d.present + d.absent;
+      var rate = att ? Math.round((d.present / att) * 100) : 0;
+      $('greetLine').textContent = d.classes + ' classes, ' + d.students + ' students, ' + d.sessions + ' lessons played.';
+      $('dashStats').innerHTML = '';
+      [
+        ['Students', d.students, d.girls + ' girls · ' + d.boys + ' boys'],
+        ['Attendance', rate + '%', d.present + ' present · ' + d.absent + ' absent'],
+        ['Points', d.points, d.positive + ' positive · ' + d.negative + ' negative marks'],
+        ['Lessons', d.sessions, d.classes + ' classes running']
+      ].forEach(function (row) {
+        var el = document.createElement('div');
+        el.className = 'stat';
+        var k = document.createElement('div'); k.className = 'k'; k.textContent = row[0];
+        var v = document.createElement('div'); v.className = 'v'; v.textContent = row[1];
+        var dd = document.createElement('div'); dd.className = 'd'; dd.textContent = row[2];
+        el.appendChild(k); el.appendChild(v); el.appendChild(dd);
+        $('dashStats').appendChild(el);
+      });
+      var bars = $('dashBars');
+      bars.innerHTML = '';
+      var per = (d.per_class || []).slice().sort(function (a, b) { return b.points - a.points; }).slice(0, 8);
+      var max = Math.max.apply(null, per.map(function (x) { return x.points; }).concat([1]));
+      per.forEach(function (c) {
+        var b = document.createElement('div'); b.className = 'b';
+        var i = document.createElement('i'); i.style.height = Math.round((c.points / max) * 100) + '%';
+        var sp = document.createElement('span'); sp.textContent = c.name;
+        b.appendChild(i); b.appendChild(sp);
+        bars.appendChild(b);
+      });
+      if (!per.length) bars.innerHTML = '<p class="muted">No classes yet.</p>';
+      var total = d.girls + d.boys;
+      var gp = total ? Math.round((d.girls / total) * 360) : 0;
+      $('dashDonut').style.background = 'conic-gradient(#d6336c 0 ' + gp + 'deg, #1c7ed6 ' + gp + 'deg 360deg)';
+      $('dashDonutN').textContent = total;
+      $('dashLegend').innerHTML = '<div><i style="background:#d6336c"></i>Girls: ' + d.girls + '</div><div><i style="background:#1c7ed6"></i>Boys: ' + d.boys + '</div>';
+      var rec = $('dashRecent');
+      rec.innerHTML = (d.recent && d.recent.length) ? '' : '<p class="muted">No lessons yet.</p>';
+      (d.recent || []).forEach(function (r) {
+        var row = document.createElement('div'); row.className = 'miniRow';
+        var l = document.createElement('span'); l.textContent = r.class + ' · ' + r.code;
+        var rt = document.createElement('small'); rt.textContent = r.present + ' present';
+        row.appendChild(l); row.appendChild(rt); rec.appendChild(row);
+      });
+      var top = $('dashTop');
+      top.innerHTML = (d.top && d.top.length) ? '' : '<p class="muted">No points yet.</p>';
+      (d.top || []).forEach(function (t) {
+        var row = document.createElement('div'); row.className = 'miniRow';
+        var l = document.createElement('span'); l.textContent = t.name + ' · ' + t.class;
+        var rt = document.createElement('small'); rt.textContent = t.total + ' pts';
+        row.appendChild(l); row.appendChild(rt); top.appendChild(row);
+      });
+    } catch (ex) { fatal(ex.message); }
   }
 
   $('togglePalettes').addEventListener('click', function () {
