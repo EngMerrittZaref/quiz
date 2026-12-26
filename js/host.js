@@ -386,7 +386,7 @@
     var isLobby = s.status === 'lobby';
     var isEnded = s.status === 'ended';
     $('playersCard').classList.toggle('hidden', isEnded);
-    $('bonusCard').classList.toggle('hidden', isEnded || !bonusTarget);
+    $('bonusCard').classList.toggle('hidden', isEnded || !awardTarget);
     $('lobbyCard').classList.toggle('hidden', !isLobby);
     $('runCard').classList.toggle('hidden', isLobby || isEnded);
     $('boardCard').classList.toggle('hidden', !isEnded);
@@ -499,60 +499,87 @@
     catch (ex) { alert(ex.message); }
   });
 
-  // ---- bonus points ----
-  var bonusTarget = null;
-  var bonusReason = 'Bonus';
+  // ---- bonus points and negative marks ----
+  var awardTarget = null;
+  var awardMode = 'bonus';
+  var awardReason = 'Bonus';
+
+  var BONUS_REASONS = ['Participation', 'Technology', 'Teamwork', 'Bonus'];
+  var MARK_REASONS = ['Repeated keyboard/mouse pressing', 'Moving around', 'Talking out of turn'];
 
   function openBonus(player) {
-    bonusTarget = player;
-    bonusReason = 'Bonus';
+    awardTarget = player;
+    awardMode = 'bonus';
+    awardReason = 'Bonus';
     $('bonusCard').classList.remove('hidden');
-    $('bonusWho').textContent = 'Bonus for ' + player.name;
+    $('bonusWho').textContent = player.name;
     $('bonusDone').classList.add('hidden');
     renderBonus();
     $('bonusCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function renderBonus() {
-    var reasons = $('bonusReasons');
-    reasons.innerHTML = '';
-    ['Participation', 'Technology', 'Teamwork', 'Bonus'].forEach(function (r) {
+    var modes = $('bonusModes');
+    modes.innerHTML = '';
+    [['bonus', 'Bonus +'], ['mark', 'Negative mark −']].forEach(function (m) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'chip' + (bonusReason === r ? ' on' : '');
+      b.className = 'chip' + (awardMode === m[0] ? ' on' : '');
+      b.textContent = m[1];
+      b.addEventListener('click', function () {
+        awardMode = m[0];
+        awardReason = awardMode === 'bonus' ? 'Bonus' : MARK_REASONS[0];
+        renderBonus();
+      });
+      modes.appendChild(b);
+    });
+
+    var reasons = $('bonusReasons');
+    reasons.innerHTML = '';
+    (awardMode === 'bonus' ? BONUS_REASONS : MARK_REASONS).forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (awardReason === r ? ' on' : '');
       b.textContent = r;
-      b.addEventListener('click', function () { bonusReason = r; renderBonus(); });
+      b.style.fontSize = '14px';
+      b.addEventListener('click', function () { awardReason = r; renderBonus(); });
       reasons.appendChild(b);
     });
+
     var amounts = $('bonusAmounts');
     amounts.innerHTML = '';
-    [50, 100, 200, 500].forEach(function (pts) {
+    (awardMode === 'bonus' ? [50, 100, 200, 500] : [-10, -25, -50, -100]).forEach(function (pts) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'chip';
-      b.textContent = '+' + pts;
-      b.addEventListener('click', function () { giveBonus(pts); });
+      b.textContent = (pts > 0 ? '+' : '−') + Math.abs(pts);
+      b.addEventListener('click', function () { giveAward(pts); });
       amounts.appendChild(b);
     });
   }
 
-  async function giveBonus(points) {
-    if (!bonusTarget) return;
-    var target = bonusTarget;
+  async function giveAward(points) {
+    if (!awardTarget) return;
+    var target = awardTarget;
     try {
-      await rpc('qz_bonus', { p_token: token, p_code: liveCode, p_player_id: target.id, p_points: points, p_reason: bonusReason });
-      $('bonusDone').textContent = '+' + points + ' ' + bonusReason.toLowerCase() + ' bonus given to ' + target.name + '.';
-      $('bonusDone').classList.remove('hidden');
+      var res = points > 0
+        ? await rpc('qz_bonus', { p_token: token, p_code: liveCode, p_player_id: target.id, p_points: points, p_reason: awardReason })
+        : await rpc('qz_mark', { p_token: token, p_code: liveCode, p_player_id: target.id, p_points: points, p_reason: awardReason });
+      var done = $('bonusDone');
+      done.className = 'note ' + (points > 0 ? 'ok' : 'bad');
+      done.textContent = (points > 0 ? '+' : '−') + Math.abs(res.points) + ' to ' + target.name + ' (' + awardReason + ').';
+      done.classList.remove('hidden');
       await refreshHost();
     } catch (ex) {
-      $('bonusDone').className = 'note bad';
-      $('bonusDone').textContent = ex.message;
-      $('bonusDone').classList.remove('hidden');
+      var done = $('bonusDone');
+      done.className = 'note bad';
+      done.textContent = ex.message;
+      done.classList.remove('hidden');
     }
   }
 
   $('bonusClose').addEventListener('click', function () {
-    bonusTarget = null;
+    awardTarget = null;
     $('bonusCard').classList.add('hidden');
     $('bonusDone').classList.add('hidden');
   });

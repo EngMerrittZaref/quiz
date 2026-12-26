@@ -95,9 +95,11 @@
     if (key === seenBonus) return;
     seenBonus = key;
     var note = document.createElement('div');
-    note.className = 'note ok';
+    note.className = 'note ' + (b.points > 0 ? 'ok' : 'bad');
     note.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;max-width:92%;box-shadow:0 10px 30px rgba(16,48,58,.25)';
-    note.textContent = '⭐ Bonus +' + b.points + ' from your teacher (' + b.reason + ')';
+    note.textContent = b.points > 0
+      ? '⭐ Bonus +' + b.points + ' from your teacher (' + b.reason + ')'
+      : '−' + Math.abs(b.points) + ' from your teacher (' + b.reason + ')';
     document.body.appendChild(note);
     setTimeout(function () { note.remove(); }, 6000);
   }
