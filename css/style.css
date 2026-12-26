@@ -182,8 +182,9 @@ a,.foot a{color:var(--tealInk,var(--teal))}
   color:#fff;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.16), inset 0 0 0 4px rgba(255,255,255,.35);
   transition:transform .08s ease}
 .classCircle:active{transform:translateY(3px)}
-.classCircle .cname{font-size:clamp(20px,5vw,26px);letter-spacing:.5px;line-height:1}
-.classCircle .cmeta{font-size:11px;font-weight:800;opacity:.92}
+.classCircle .cname{font-size:clamp(17px,4.6vw,25px);letter-spacing:.3px;line-height:1.05;text-align:center;word-break:break-word;max-width:92%}
+.classCircle .cmeta{font-size:10.5px;font-weight:800;opacity:.92;max-width:88%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.classCircle{overflow:hidden;padding:8px}
 .classCircle.light{color:#10303a}
 @media (max-width:420px){ .classGrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px} }
 .ruleItem{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
