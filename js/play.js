@@ -85,9 +85,27 @@
     }
   }
 
+  var seenBonus = null;
+
+  function checkBonus() {
+    var b = state && state.last_bonus;
+    if (!b) return;
+    var key = b.at + '|' + b.points + '|' + b.reason;
+    if (seenBonus === null) { seenBonus = key; return; }
+    if (key === seenBonus) return;
+    seenBonus = key;
+    var note = document.createElement('div');
+    note.className = 'note ok';
+    note.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;max-width:92%;box-shadow:0 10px 30px rgba(16,48,58,.25)';
+    note.textContent = '⭐ Bonus +' + b.points + ' from your teacher (' + b.reason + ')';
+    document.body.appendChild(note);
+    setTimeout(function () { note.remove(); }, 6000);
+  }
+
   function render() {
     if (!state) return;
     $('switchBtn').classList.remove('hidden');
+    checkBonus();
     if (state.status === 'ended') return renderEnd();
     if (state.status === 'lobby') return renderLobby();
     renderQuestion();

@@ -369,18 +369,24 @@
 
     var chips = $('playerChips');
     chips.innerHTML = '';
+    $('livePlayersPill').textContent = s.players_count;
     if (!s.players.length) {
       chips.innerHTML = '<span class="muted">Nobody yet. Read the code out to the class.</span>';
     }
     s.players.forEach(function (p) {
-      var span = document.createElement('span');
-      span.className = 'player';
-      span.textContent = p.name + (p.score ? ' • ' + p.score : '');
-      chips.appendChild(span);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'player';
+      btn.style.cssText = 'border:none;font:inherit;cursor:pointer';
+      btn.textContent = p.name + (p.score ? ' • ' + p.score : '');
+      btn.addEventListener('click', function () { openBonus(p); });
+      chips.appendChild(btn);
     });
 
     var isLobby = s.status === 'lobby';
     var isEnded = s.status === 'ended';
+    $('playersCard').classList.toggle('hidden', isEnded);
+    $('bonusCard').classList.toggle('hidden', isEnded || !bonusTarget);
     $('lobbyCard').classList.toggle('hidden', !isLobby);
     $('runCard').classList.toggle('hidden', isLobby || isEnded);
     $('boardCard').classList.toggle('hidden', !isEnded);
@@ -491,6 +497,64 @@
   $('finishBtn').addEventListener('click', async function () {
     try { await rpc('qz_end', { p_token: token, p_code: liveCode }); await refreshHost(); }
     catch (ex) { alert(ex.message); }
+  });
+
+  // ---- bonus points ----
+  var bonusTarget = null;
+  var bonusReason = 'Bonus';
+
+  function openBonus(player) {
+    bonusTarget = player;
+    bonusReason = 'Bonus';
+    $('bonusCard').classList.remove('hidden');
+    $('bonusWho').textContent = 'Bonus for ' + player.name;
+    $('bonusDone').classList.add('hidden');
+    renderBonus();
+    $('bonusCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderBonus() {
+    var reasons = $('bonusReasons');
+    reasons.innerHTML = '';
+    ['Participation', 'Technology', 'Teamwork', 'Bonus'].forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (bonusReason === r ? ' on' : '');
+      b.textContent = r;
+      b.addEventListener('click', function () { bonusReason = r; renderBonus(); });
+      reasons.appendChild(b);
+    });
+    var amounts = $('bonusAmounts');
+    amounts.innerHTML = '';
+    [50, 100, 200, 500].forEach(function (pts) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = '+' + pts;
+      b.addEventListener('click', function () { giveBonus(pts); });
+      amounts.appendChild(b);
+    });
+  }
+
+  async function giveBonus(points) {
+    if (!bonusTarget) return;
+    var target = bonusTarget;
+    try {
+      await rpc('qz_bonus', { p_token: token, p_code: liveCode, p_player_id: target.id, p_points: points, p_reason: bonusReason });
+      $('bonusDone').textContent = '+' + points + ' ' + bonusReason.toLowerCase() + ' bonus given to ' + target.name + '.';
+      $('bonusDone').classList.remove('hidden');
+      await refreshHost();
+    } catch (ex) {
+      $('bonusDone').className = 'note bad';
+      $('bonusDone').textContent = ex.message;
+      $('bonusDone').classList.remove('hidden');
+    }
+  }
+
+  $('bonusClose').addEventListener('click', function () {
+    bonusTarget = null;
+    $('bonusCard').classList.add('hidden');
+    $('bonusDone').classList.add('hidden');
   });
 
   boot();
