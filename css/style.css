@@ -103,3 +103,17 @@ a{color:var(--teal)}
 .opt-edit input{flex:1}
 .opt-edit .pick{flex:0 0 auto}
 @media (min-width:640px){ .wrap{padding-top:26px} }
+.students{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.student{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;font-family:inherit;text-align:left}
+.student:active{border-color:var(--teal)}
+.student .nm{flex:1;min-width:0;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.student .tot{font-weight:900;color:var(--teal-dark);background:var(--teal-soft);border-radius:999px;padding:2px 9px;font-size:14px}
+.student .rm{border:none;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 2px;line-height:1}
+.sheet{position:fixed;inset:0;background:rgba(16,48,58,.45);display:flex;align-items:flex-end;justify-content:center;z-index:60;padding:0}
+.sheet .panel{background:#fff;width:100%;max-width:760px;border-radius:20px 20px 0 0;padding:18px 16px 24px;max-height:88vh;overflow:auto}
+.sheet .panel h2{margin:0 0 4px}
+.beh{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.beh button{width:auto;flex:0 0 auto}
+.chip.pos{border-color:#bfe6cd;background:#eefaf2;color:#146c3a}
+.chip.neg{border-color:#f0c9c9;background:#fdeeee;color:#8f2a2a}
+@media (min-width:640px){ .sheet{align-items:center} .sheet .panel{border-radius:20px} }

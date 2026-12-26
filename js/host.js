@@ -3,11 +3,14 @@
   var gateMode = 'login';
   var classes = [];
   var currentClass = null;
+  var behaviors = [];
   var liveCode = null;
   var pollId = null;
   var hostState = null;
   var timerId = null;
-  var form = { kind: 'mcq', options: ['', ''], correct: 0, seconds: 20, editing: null };
+  var qForm = { kind: 'mcq', options: ['', ''], correct: 0, seconds: 20, editing: null };
+  var bForm = { id: null, kind: 'positive' };
+  var awardStudent = null;
 
   var views = ['gateView', 'classesView', 'classView', 'liveView'];
   function view(name) {
@@ -19,6 +22,7 @@
     if (!token) return gate();
     try {
       classes = await rpc('qz_classes', { p_token: token });
+      behaviors = await rpc('qz_behaviors', { p_token: token });
       renderClasses();
       $('logoutBtn').classList.remove('hidden');
       view('classesView');
@@ -98,11 +102,12 @@
       var h = document.createElement('div');
       h.className = 'split';
       var name = document.createElement('h2'); name.style.margin = '0'; name.textContent = c.name;
-      var pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = c.questions + ' questions';
+      var pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = c.students + ' students';
       h.appendChild(name); h.appendChild(pill);
       var meta = document.createElement('p');
       meta.className = 'muted'; meta.style.margin = '6px 0 0';
-      meta.textContent = c.sessions + ' sessions played' + (c.last_played ? ' • last ' + new Date(c.last_played).toLocaleDateString() : '');
+      meta.textContent = c.questions + ' questions • ' + c.sessions + ' sessions played' +
+        (c.last_played ? ' • last ' + new Date(c.last_played).toLocaleDateString() : '');
       card.appendChild(h); card.appendChild(meta);
       card.addEventListener('click', function () { openClass(c.id); });
       host.appendChild(card);
@@ -126,6 +131,7 @@
     if (pollId) { clearInterval(pollId); pollId = null; }
     try {
       currentClass = await rpc('qz_class', { p_token: token, p_id: id });
+      behaviors = await rpc('qz_behaviors', { p_token: token });
       renderClass();
       view('classView');
     } catch (ex) { fatal(ex.message); }
@@ -135,21 +141,139 @@
     var c = currentClass;
     $('className').textContent = c.name;
     $('qCount').textContent = c.questions.length;
+    $('studentCount').textContent = c.students.length;
     $('playHint').textContent = c.questions.length
       ? 'Start a live session for ' + c.name + '. Students join with the code.'
       : 'Add at least one question before you start a session.';
     $('startSessionBtn').disabled = !c.questions.length;
 
+    renderStudents();
+    renderBehaviors();
+    renderQuestions();
+    renderSessions();
+    resetQuestionForm();
+  }
+
+  function renderStudents() {
+    var grid = $('studentGrid');
+    grid.innerHTML = '';
+    if (!currentClass.students.length) {
+      grid.innerHTML = '<p class="muted">No students yet. Add their names, or let them join a session with their name.</p>';
+    }
+    currentClass.students.forEach(function (st) {
+      var card = document.createElement('div');
+      card.className = 'student';
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = st.name;
+      var tot = document.createElement('span'); tot.className = 'tot'; tot.textContent = st.total;
+      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '×';
+      rm.title = 'Remove student';
+      rm.addEventListener('click', async function (ev) {
+        ev.stopPropagation();
+        if (!confirm('Remove ' + st.name + ' and their points from this class?')) return;
+        try { await rpc('qz_student_delete', { p_token: token, p_id: st.id }); await openClass(currentClass.id); }
+        catch (ex) { alert(ex.message); }
+      });
+      card.appendChild(nm); card.appendChild(tot); card.appendChild(rm);
+      card.addEventListener('click', function () { openAward(st, null); });
+      grid.appendChild(card);
+    });
+  }
+
+  $('studentForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError($('studentError'));
+    var name = $('studentName').value.trim();
+    if (!name) { showError($('studentError'), 'Type the student name.'); return; }
+    try {
+      await rpc('qz_student_add', { p_token: token, p_class_id: currentClass.id, p_name: name });
+      $('studentName').value = '';
+      await openClass(currentClass.id);
+    } catch (ex) { showError($('studentError'), ex.message); }
+  });
+
+  function renderBehaviors() {
+    var host = $('behaviorList');
+    host.innerHTML = '';
+    if (!behaviors.length) { host.innerHTML = '<p class="muted">No behaviours yet. Add the first one below.</p>'; }
+    behaviors.forEach(function (b) {
+      var row = document.createElement('div'); row.className = 'item';
+      var body = document.createElement('div'); body.className = 'body';
+      var name = document.createElement('b'); name.textContent = b.name;
+      var meta = document.createElement('span');
+      meta.textContent = (b.kind === 'positive' ? '+' : '−') + b.points + ' • ' + b.kind;
+      body.appendChild(name); body.appendChild(meta);
+      var acts = document.createElement('div'); acts.className = 'acts';
+      var edit = document.createElement('button'); edit.type = 'button'; edit.className = 'btn small ghost'; edit.textContent = 'Edit';
+      edit.addEventListener('click', function () { startBehaviorEdit(b); });
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'btn small danger'; del.textContent = 'Delete';
+      del.addEventListener('click', async function () {
+        if (!confirm('Delete the behaviour "' + b.name + '"?')) return;
+        try { await rpc('qz_behavior_delete', { p_token: token, p_id: b.id }); await openClass(currentClass.id); }
+        catch (ex) { alert(ex.message); }
+      });
+      acts.appendChild(edit); acts.appendChild(del);
+      row.appendChild(body); row.appendChild(acts);
+      host.appendChild(row);
+    });
+  }
+
+  function setBehaviorKind(kind) {
+    bForm.kind = kind;
+    Array.prototype.forEach.call($('behaviorKindRow').children, function (b) {
+      b.classList.toggle('on', b.dataset.kind === kind);
+    });
+  }
+  Array.prototype.forEach.call($('behaviorKindRow').children, function (b) {
+    b.addEventListener('click', function () { setBehaviorKind(b.dataset.kind); });
+  });
+
+  function startBehaviorEdit(b) {
+    bForm.id = b.id;
+    $('behaviorName').value = b.name;
+    $('behaviorPoints').value = b.points;
+    setBehaviorKind(b.kind);
+    $('behaviorSave').textContent = 'Save changes';
+    $('behaviorCancel').classList.remove('hidden');
+    $('behaviorForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function resetBehaviorForm() {
+    bForm.id = null;
+    $('behaviorName').value = '';
+    $('behaviorPoints').value = '50';
+    setBehaviorKind('positive');
+    $('behaviorSave').textContent = 'Add behaviour';
+    $('behaviorCancel').classList.add('hidden');
+  }
+  $('behaviorCancel').addEventListener('click', resetBehaviorForm);
+
+  $('behaviorForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError($('behaviorError'));
+    var name = $('behaviorName').value.trim();
+    var points = parseInt($('behaviorPoints').value, 10);
+    if (!name) { showError($('behaviorError'), 'Type a behaviour name.'); return; }
+    if (!points || points < 1) { showError($('behaviorError'), 'Points must be 1 or more.'); return; }
+    try {
+      if (bForm.id) {
+        await rpc('qz_behavior_update', { p_token: token, p_id: bForm.id, p_name: name, p_points: points, p_kind: bForm.kind });
+      } else {
+        await rpc('qz_behavior_add', { p_token: token, p_name: name, p_points: points, p_kind: bForm.kind });
+      }
+      resetBehaviorForm();
+      await openClass(currentClass.id);
+    } catch (ex) { showError($('behaviorError'), ex.message); }
+  });
+
+  function renderQuestions() {
     var list = $('questionList');
     list.innerHTML = '';
-    if (!c.questions.length) {
+    if (!currentClass.questions.length) {
       list.innerHTML = '<p class="muted">No questions yet. Add the first one below.</p>';
     }
-    c.questions.forEach(function (q, i) {
-      var row = document.createElement('div');
-      row.className = 'item';
-      var body = document.createElement('div');
-      body.className = 'body';
+    currentClass.questions.forEach(function (q, i) {
+      var row = document.createElement('div'); row.className = 'item';
+      var body = document.createElement('div'); body.className = 'body';
       var b = document.createElement('b'); b.textContent = (i + 1) + '. ' + q.body;
       var s = document.createElement('span');
       s.textContent = (q.kind === 'tf' ? 'True / False' : q.options.length + ' answers') + ' • ' + q.seconds + 's • correct: ' + q.options[q.correct];
@@ -163,13 +287,14 @@
       row.appendChild(body); row.appendChild(acts);
       list.appendChild(row);
     });
+  }
 
+  function renderSessions() {
     var sessions = $('sessionList');
     sessions.innerHTML = '';
-    if (!c.sessions.length) { sessions.innerHTML = '<p class="muted">No sessions played yet.</p>'; }
-    c.sessions.forEach(function (s) {
-      var row = document.createElement('div');
-      row.className = 'item';
+    if (!currentClass.sessions.length) { sessions.innerHTML = '<p class="muted">No sessions played yet.</p>'; }
+    currentClass.sessions.forEach(function (s) {
+      var row = document.createElement('div'); row.className = 'item';
       var body = document.createElement('div'); body.className = 'body';
       var b = document.createElement('b'); b.textContent = 'Code ' + s.code + ' • ' + new Date(s.created_at).toLocaleDateString();
       var s2 = document.createElement('span');
@@ -178,7 +303,6 @@
       row.appendChild(body);
       sessions.appendChild(row);
     });
-    resetForm();
   }
 
   $('backBtn').addEventListener('click', function () {
@@ -198,7 +322,7 @@
   });
 
   $('deleteClassBtn').addEventListener('click', async function () {
-    if (!confirm('Delete ' + currentClass.name + ' with all its questions and results? This cannot be undone.')) return;
+    if (!confirm('Delete ' + currentClass.name + ' with all its students, questions and results? This cannot be undone.')) return;
     try {
       await rpc('qz_class_delete', { p_token: token, p_id: currentClass.id });
       boot();
@@ -206,8 +330,8 @@
   });
 
   // ---- question form ----
-  function resetForm() {
-    form = { kind: 'mcq', options: ['', ''], correct: 0, seconds: 20, editing: null };
+  function resetQuestionForm() {
+    qForm = { kind: 'mcq', options: ['', ''], correct: 0, seconds: 20, editing: null };
     $('formTitle').textContent = 'Add a question';
     $('saveQBtn').textContent = 'Save question';
     $('cancelEditBtn').classList.add('hidden');
@@ -217,33 +341,33 @@
 
   function renderKind() {
     Array.prototype.forEach.call($('kindRow').children, function (b) {
-      b.classList.toggle('on', b.dataset.kind === form.kind);
+      b.classList.toggle('on', b.dataset.kind === qForm.kind);
     });
-    $('addOptionBtn').classList.toggle('hidden', form.kind === 'tf');
+    $('addOptionBtn').classList.toggle('hidden', qForm.kind === 'tf');
   }
 
   function renderOptions() {
     var host = $('optionRows');
     host.innerHTML = '';
-    form.options.forEach(function (text, i) {
+    qForm.options.forEach(function (text, i) {
       var row = document.createElement('div'); row.className = 'opt-edit';
       var pick = document.createElement('button');
       pick.type = 'button';
-      pick.className = 'chip pick' + (form.correct === i ? ' on' : '');
-      pick.textContent = form.correct === i ? 'Correct' : 'Mark';
-      pick.addEventListener('click', function () { form.correct = i; renderOptions(); });
+      pick.className = 'chip pick' + (qForm.correct === i ? ' on' : '');
+      pick.textContent = qForm.correct === i ? 'Correct' : 'Mark';
+      pick.addEventListener('click', function () { qForm.correct = i; renderOptions(); });
       var input = document.createElement('input');
       input.type = 'text';
       input.value = text;
       input.placeholder = 'Answer ' + (i + 1);
-      input.addEventListener('input', function () { form.options[i] = input.value; });
+      input.addEventListener('input', function () { qForm.options[i] = input.value; });
       row.appendChild(pick); row.appendChild(input);
-      if (form.kind === 'mcq' && form.options.length > 2) {
+      if (qForm.kind === 'mcq' && qForm.options.length > 2) {
         var rm = document.createElement('button');
         rm.type = 'button'; rm.className = 'btn small danger'; rm.textContent = '×';
         rm.addEventListener('click', function () {
-          form.options.splice(i, 1);
-          if (form.correct >= form.options.length) form.correct = form.options.length - 1;
+          qForm.options.splice(i, 1);
+          if (qForm.correct >= qForm.options.length) qForm.correct = qForm.options.length - 1;
           renderOptions();
         });
         row.appendChild(rm);
@@ -258,64 +382,58 @@
     [10, 15, 20, 30, 45, 60].forEach(function (s) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'chip' + (form.seconds === s ? ' on' : '');
+      b.className = 'chip' + (qForm.seconds === s ? ' on' : '');
       b.textContent = s + 's';
-      b.addEventListener('click', function () { form.seconds = s; renderSeconds(); });
+      b.addEventListener('click', function () { qForm.seconds = s; renderSeconds(); });
       host.appendChild(b);
     });
   }
 
   Array.prototype.forEach.call($('kindRow').children, function (b) {
     b.addEventListener('click', function () {
-      form.kind = b.dataset.kind;
-      if (form.kind === 'tf') { form.options = ['True', 'False']; form.correct = 0; }
-      else if (form.options.length < 2 || form.options[0] === 'True') { form.options = ['', '']; form.correct = 0; }
+      qForm.kind = b.dataset.kind;
+      if (qForm.kind === 'tf') { qForm.options = ['True', 'False']; qForm.correct = 0; }
+      else if (qForm.options.length < 2 || qForm.options[0] === 'True') { qForm.options = ['', '']; qForm.correct = 0; }
       renderKind(); renderOptions();
     });
   });
 
   $('addOptionBtn').addEventListener('click', function () {
-    if (form.options.length >= 4) return;
-    form.options.push('');
+    if (qForm.options.length >= 4) return;
+    qForm.options.push('');
     renderOptions();
   });
 
   function startEdit(q) {
-    form = {
-      kind: q.kind,
-      options: q.options.slice(),
-      correct: q.correct,
-      seconds: q.seconds,
-      editing: q.id
-    };
+    qForm = { kind: q.kind, options: q.options.slice(), correct: q.correct, seconds: q.seconds, editing: q.id };
     $('formTitle').textContent = 'Edit question ' + (q.position + 1);
     $('saveQBtn').textContent = 'Save changes';
     $('cancelEditBtn').classList.remove('hidden');
     $('qBody').value = q.body;
     renderKind(); renderOptions(); renderSeconds();
-    $('questionForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('questionForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  $('cancelEditBtn').addEventListener('click', resetForm);
+  $('cancelEditBtn').addEventListener('click', resetQuestionForm);
 
   $('questionForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     hideError($('qError'));
     var body = $('qBody').value.trim();
-    var options = form.options.map(function (o) { return String(o).trim(); });
+    var options = qForm.options.map(function (o) { return String(o).trim(); });
     if (!body) { showError($('qError'), 'Type the question.'); return; }
     if (options.some(function (o) { return !o; })) { showError($('qError'), 'Fill in every answer, or remove the empty one.'); return; }
     $('saveQBtn').disabled = true;
     try {
-      if (form.editing) {
+      if (qForm.editing) {
         await rpc('qz_update_question', {
-          p_token: token, p_id: form.editing, p_kind: form.kind, p_body: body,
-          p_options: options, p_correct: form.correct, p_seconds: form.seconds
+          p_token: token, p_id: qForm.editing, p_kind: qForm.kind, p_body: body,
+          p_options: options, p_correct: qForm.correct, p_seconds: qForm.seconds
         });
       } else {
         await rpc('qz_add_question', {
-          p_token: token, p_class_id: currentClass.id, p_kind: form.kind, p_body: body,
-          p_options: options, p_correct: form.correct, p_seconds: form.seconds
+          p_token: token, p_class_id: currentClass.id, p_kind: qForm.kind, p_body: body,
+          p_options: options, p_correct: qForm.correct, p_seconds: qForm.seconds
         });
       }
       await openClass(currentClass.id);
@@ -333,6 +451,73 @@
       await openClass(currentClass.id);
     } catch (ex) { alert(ex.message); }
   }
+
+  // ---- award sheet ----
+  function openAward(student, sessionCode) {
+    awardStudent = { id: student.id, name: student.name, session: sessionCode, total: student.total };
+    $('awardSheet').classList.remove('hidden');
+    $('awardWho').textContent = student.name;
+    $('awardTotal').textContent = 'Class total: ' + student.total;
+    $('awardDone').classList.add('hidden');
+    renderAwardList();
+  }
+
+  function renderAwardList() {
+    var host = $('awardList');
+    host.innerHTML = '';
+    ['positive', 'negative'].forEach(function (kind) {
+      var group = behaviors.filter(function (b) { return b.kind === kind; });
+      if (!group.length) return;
+      var h = document.createElement('p');
+      h.className = 'qnum';
+      h.style.marginTop = '14px';
+      h.textContent = kind === 'positive' ? 'Positive' : 'Negative';
+      host.appendChild(h);
+      var wrap = document.createElement('div');
+      wrap.className = 'beh';
+      group.forEach(function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip ' + (kind === 'positive' ? 'pos' : 'neg');
+        btn.textContent = b.name + '  ' + (kind === 'positive' ? '+' : '−') + b.points;
+        btn.addEventListener('click', function () { giveAward(b); });
+        wrap.appendChild(btn);
+      });
+      host.appendChild(wrap);
+    });
+  }
+
+  async function giveAward(behavior) {
+    if (!awardStudent) return;
+    try {
+      var res = await rpc('qz_award', {
+        p_token: token, p_student_id: awardStudent.id, p_behavior_id: behavior.id,
+        p_session_code: awardStudent.session || ''
+      });
+      var done = $('awardDone');
+      done.className = 'note ' + (res.points > 0 ? 'ok' : 'bad');
+      done.textContent = (res.points > 0 ? '+' : '−') + Math.abs(res.points) + ' for ' + res.label + '. New total: ' + res.total;
+      done.classList.remove('hidden');
+      awardStudent.total = res.total;
+      $('awardTotal').textContent = 'Class total: ' + res.total;
+      if (liveCode && hostState) { await refreshHost(); }
+      else if (currentClass) {
+        var refreshed = await rpc('qz_class', { p_token: token, p_id: currentClass.id });
+        currentClass = refreshed;
+        renderStudents();
+      }
+    } catch (ex) {
+      var done = $('awardDone');
+      done.className = 'note bad';
+      done.textContent = ex.message;
+      done.classList.remove('hidden');
+    }
+  }
+
+  $('awardClose').addEventListener('click', function () {
+    awardStudent = null;
+    $('awardSheet').classList.add('hidden');
+  });
 
   // ---- live session ----
   $('startSessionBtn').addEventListener('click', async function () {
@@ -366,10 +551,10 @@
     $('liveClass').textContent = s.class_name;
     $('liveCode').textContent = s.code;
     $('livePlayers').textContent = s.players_count;
+    $('livePlayersPill').textContent = s.players_count;
 
     var chips = $('playerChips');
     chips.innerHTML = '';
-    $('livePlayersPill').textContent = s.players_count;
     if (!s.players.length) {
       chips.innerHTML = '<span class="muted">Nobody yet. Read the code out to the class.</span>';
     }
@@ -379,14 +564,15 @@
       btn.className = 'player';
       btn.style.cssText = 'border:none;font:inherit;cursor:pointer';
       btn.textContent = p.name + (p.score ? ' • ' + p.score : '');
-      btn.addEventListener('click', function () { openBonus(p); });
+      btn.addEventListener('click', function () {
+        openAward({ id: p.student_id, name: p.name, total: 0 }, s.code);
+      });
       chips.appendChild(btn);
     });
 
     var isLobby = s.status === 'lobby';
     var isEnded = s.status === 'ended';
     $('playersCard').classList.toggle('hidden', isEnded);
-    $('bonusCard').classList.toggle('hidden', isEnded || !awardTarget);
     $('lobbyCard').classList.toggle('hidden', !isLobby);
     $('runCard').classList.toggle('hidden', isLobby || isEnded);
     $('boardCard').classList.toggle('hidden', !isEnded);
@@ -433,9 +619,7 @@
       var found = (s.counts || []).filter(function (c) { return c.i === i; })[0];
       count.textContent = found ? found.n : 0;
       row.appendChild(letter); row.appendChild(label); row.appendChild(count);
-      if (s.status === 'reveal') {
-        if (i === q.correct) row.classList.add('is-correct');
-      }
+      if (s.status === 'reveal' && i === q.correct) row.classList.add('is-correct');
       opts.appendChild(row);
     });
 
@@ -497,91 +681,6 @@
   $('finishBtn').addEventListener('click', async function () {
     try { await rpc('qz_end', { p_token: token, p_code: liveCode }); await refreshHost(); }
     catch (ex) { alert(ex.message); }
-  });
-
-  // ---- bonus points and negative marks ----
-  var awardTarget = null;
-  var awardMode = 'bonus';
-  var awardReason = 'Bonus';
-
-  var BONUS_REASONS = ['Participation', 'Technology', 'Teamwork', 'Bonus'];
-  var MARK_REASONS = ['Repeated keyboard/mouse pressing', 'Moving around', 'Talking out of turn'];
-
-  function openBonus(player) {
-    awardTarget = player;
-    awardMode = 'bonus';
-    awardReason = 'Bonus';
-    $('bonusCard').classList.remove('hidden');
-    $('bonusWho').textContent = player.name;
-    $('bonusDone').classList.add('hidden');
-    renderBonus();
-    $('bonusCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }
-
-  function renderBonus() {
-    var modes = $('bonusModes');
-    modes.innerHTML = '';
-    [['bonus', 'Bonus +'], ['mark', 'Negative mark −']].forEach(function (m) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip' + (awardMode === m[0] ? ' on' : '');
-      b.textContent = m[1];
-      b.addEventListener('click', function () {
-        awardMode = m[0];
-        awardReason = awardMode === 'bonus' ? 'Bonus' : MARK_REASONS[0];
-        renderBonus();
-      });
-      modes.appendChild(b);
-    });
-
-    var reasons = $('bonusReasons');
-    reasons.innerHTML = '';
-    (awardMode === 'bonus' ? BONUS_REASONS : MARK_REASONS).forEach(function (r) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip' + (awardReason === r ? ' on' : '');
-      b.textContent = r;
-      b.style.fontSize = '14px';
-      b.addEventListener('click', function () { awardReason = r; renderBonus(); });
-      reasons.appendChild(b);
-    });
-
-    var amounts = $('bonusAmounts');
-    amounts.innerHTML = '';
-    (awardMode === 'bonus' ? [50, 100, 200, 500] : [-10, -25, -50, -100]).forEach(function (pts) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip';
-      b.textContent = (pts > 0 ? '+' : '−') + Math.abs(pts);
-      b.addEventListener('click', function () { giveAward(pts); });
-      amounts.appendChild(b);
-    });
-  }
-
-  async function giveAward(points) {
-    if (!awardTarget) return;
-    var target = awardTarget;
-    try {
-      var res = points > 0
-        ? await rpc('qz_bonus', { p_token: token, p_code: liveCode, p_player_id: target.id, p_points: points, p_reason: awardReason })
-        : await rpc('qz_mark', { p_token: token, p_code: liveCode, p_player_id: target.id, p_points: points, p_reason: awardReason });
-      var done = $('bonusDone');
-      done.className = 'note ' + (points > 0 ? 'ok' : 'bad');
-      done.textContent = (points > 0 ? '+' : '−') + Math.abs(res.points) + ' to ' + target.name + ' (' + awardReason + ').';
-      done.classList.remove('hidden');
-      await refreshHost();
-    } catch (ex) {
-      var done = $('bonusDone');
-      done.className = 'note bad';
-      done.textContent = ex.message;
-      done.classList.remove('hidden');
-    }
-  }
-
-  $('bonusClose').addEventListener('click', function () {
-    awardTarget = null;
-    $('bonusCard').classList.add('hidden');
-    $('bonusDone').classList.add('hidden');
   });
 
   boot();

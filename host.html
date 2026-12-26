@@ -53,10 +53,48 @@
         <button class="btn small danger" type="button" id="deleteClassBtn">Delete</button>
       </div>
     </div>
+
     <div class="card" style="margin-top:14px">
       <h2>Play</h2>
       <p class="muted" id="playHint">Start a live session for this class.</p>
       <button class="btn gold" type="button" id="startSessionBtn">Start a live session</button>
+    </div>
+
+    <div class="card">
+      <div class="split"><h2 style="margin:0">Students</h2><span class="pill" id="studentCount">0</span></div>
+      <p class="muted" style="margin:6px 0 10px">Tap a student to give a positive or negative mark. Their total updates right away.</p>
+      <div class="students" id="studentGrid"></div>
+      <form class="row" id="studentForm" style="margin-top:12px">
+        <input id="studentName" type="text" maxlength="24" placeholder="Add a student name" autocomplete="off">
+        <button class="btn" type="submit" style="flex:0 0 auto;width:auto">Add</button>
+      </form>
+      <p class="note hidden" id="studentError"></p>
+    </div>
+
+    <div class="card">
+      <h2>Behaviours</h2>
+      <p class="muted" style="margin:6px 0 10px">The list you pick from when you tap a student. Add, rename or delete any of them.</p>
+      <div id="behaviorList"></div>
+      <div class="hr"></div>
+      <form id="behaviorForm" class="stack">
+        <div>
+          <label for="behaviorName">Behaviour name</label>
+          <input id="behaviorName" type="text" maxlength="60" placeholder="e.g. Helping others" autocomplete="off">
+        </div>
+        <div>
+          <label for="behaviorPoints">Points</label>
+          <input id="behaviorPoints" type="number" min="1" max="1000" value="50">
+        </div>
+        <div class="row" id="behaviorKindRow">
+          <button type="button" class="chip on" data-kind="positive">Positive +</button>
+          <button type="button" class="chip" data-kind="negative">Negative −</button>
+        </div>
+        <p class="note hidden" id="behaviorError"></p>
+        <div class="row">
+          <button class="btn" type="submit" id="behaviorSave">Add behaviour</button>
+          <button class="btn ghost hidden" type="button" id="behaviorCancel" style="flex:0 0 auto;width:auto">Cancel</button>
+        </div>
+      </form>
     </div>
 
     <div class="card">
@@ -111,18 +149,8 @@
 
     <div class="card" id="playersCard">
       <div class="split"><h2 style="margin:0">Players</h2><span class="pill" id="livePlayersPill">0</span></div>
-      <p class="muted" style="margin:6px 0 0">Tap a player to give a bonus for taking part or for using technology well.</p>
+      <p class="muted" style="margin:6px 0 0">Tap a player to give a mark.</p>
       <div class="players" id="playerChips"><span class="muted">Nobody yet. Read the code out to the class.</span></div>
-      <p class="note ok hidden" id="bonusDone"></p>
-    </div>
-
-    <div class="card hidden" id="bonusCard">
-      <div class="split"><h3 style="margin:0" id="bonusWho">Give a bonus</h3><button class="btn small ghost" type="button" id="bonusClose">Close</button></div>
-      <div class="row" id="bonusModes" style="margin-top:12px"></div>
-      <label style="margin-top:12px">Reason</label>
-      <div class="row" id="bonusReasons"></div>
-      <label style="margin-top:12px">Points</label>
-      <div class="row" id="bonusAmounts"></div>
     </div>
 
     <div class="card hidden" id="lobbyCard">
@@ -153,6 +181,15 @@
 
   <p class="note bad hidden" id="fatal"></p>
 </main>
+
+<div class="sheet hidden" id="awardSheet">
+  <div class="panel">
+    <div class="split"><h2 id="awardWho">Give a mark</h2><button class="btn small ghost" type="button" id="awardClose">Close</button></div>
+    <p class="muted" id="awardTotal" style="margin:4px 0 0"></p>
+    <div id="awardList"></div>
+    <p class="note ok hidden" id="awardDone" style="margin-top:14px"></p>
+  </div>
+</div>
 <script src="js/api.js"></script>
 <script src="js/host.js"></script>
 </body>

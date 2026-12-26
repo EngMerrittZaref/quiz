@@ -86,12 +86,13 @@
   }
 
   var seenBonus = null;
+  var bonusPrimed = false;
 
   function checkBonus() {
     var b = state && state.last_bonus;
+    var key = b ? (b.at + '|' + b.points + '|' + b.reason) : null;
+    if (!bonusPrimed) { bonusPrimed = true; seenBonus = key; return; }
     if (!b) return;
-    var key = b.at + '|' + b.points + '|' + b.reason;
-    if (seenBonus === null) { seenBonus = key; return; }
     if (key === seenBonus) return;
     seenBonus = key;
     var note = document.createElement('div');
@@ -118,6 +119,8 @@
     $('lobbyClass').textContent = 'Class ' + state.class_name;
     $('lobbyName').textContent = 'Hi ' + state.name + '! Waiting for your teacher to start...';
     $('lobbyCount').textContent = state.players_count;
+    $('lobbyTotal').textContent = (state.class_total === null || state.class_total === undefined)
+      ? '' : 'Your total in this class: ' + state.class_total;
   }
 
   function renderEnd() {
@@ -144,6 +147,8 @@
     var q = state.question;
     $('qName').textContent = state.name;
     $('qScore').textContent = state.score + ' pts';
+    $('qTotal').textContent = (state.class_total === null || state.class_total === undefined)
+      ? '' : 'total ' + state.class_total;
     $('qRank').textContent = '#' + state.rank + ' of ' + state.players_count;
     if (!q) { $('qText').textContent = 'Get ready...'; $('options').innerHTML = ''; return; }
     $('qNum').textContent = 'Question ' + (q.position + 1) + '  •  ' + (q.kind === 'tf' ? 'True or false' : 'Pick one');
