@@ -23,6 +23,13 @@
     <form class="card stack" id="nameForm" novalidate>
       <label for="name">Your name</label>
       <input id="name" type="text" autocomplete="off" maxlength="24" placeholder="e.g. Mina" required>
+      <div>
+        <label>Pick your colours</label>
+        <div class="row" id="genderRow">
+          <button type="button" class="gender" data-gender="girl"><span class="sws" data-set="girl"></span>Girl</button>
+          <button type="button" class="gender" data-gender="boy"><span class="sws" data-set="boy"></span>Boy</button>
+        </div>
+      </div>
       <p class="note hidden" id="nameError"></p>
       <button class="btn" type="submit" id="nameBtn">Let's play</button>
     </form>

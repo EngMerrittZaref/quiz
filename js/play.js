@@ -3,6 +3,8 @@
   if (!code) { location.href = 'index.html'; return; }
 
   var playerKey = 'cq_player_' + code;
+  var gender = load('cq_gender') || null;
+  var palettes = [];
   var token = null, myName = null, state = null, answering = false, poll = null;
   var info = null;
 
@@ -16,6 +18,8 @@
     catch (ex) { fatal(ex.message); return; }
     $('classLabel').textContent = 'Class ' + info.class_name;
     document.documentElement.setAttribute('data-theme', info.theme || 'teal');
+    palettes = info.palettes || [];
+    paintGenderButtons();
 
     var saved = load(playerKey);
     if (saved && saved.token) {
@@ -33,12 +37,46 @@
     views.forEach(function (v) { $(v).classList.add('hidden'); });
   }
 
+  function paintGenderButtons() {
+    Array.prototype.forEach.call($('genderRow').children, function (b) {
+      var g = b.dataset.gender;
+      b.classList.toggle('on', gender === g);
+      var holder = b.querySelector('.sws');
+      holder.innerHTML = '';
+      var set = palettes.filter(function (p) { return p.audience === g; });
+      var first = set[0];
+      if (first) {
+        [first.c1, first.c2, first.c3].forEach(function (col) {
+          var dot = document.createElement('i');
+          dot.style.background = col;
+          holder.appendChild(dot);
+        });
+      }
+    });
+  }
+
+  function previewFor(g) {
+    var set = palettes.filter(function (p) { return p.audience === g; });
+    if (set.length) applyPalette(set[0]);
+  }
+
+  Array.prototype.forEach.call($('genderRow').children, function (b) {
+    b.addEventListener('click', function () {
+      gender = b.dataset.gender;
+      save('cq_gender', gender);
+      paintGenderButtons();
+      previewFor(gender);
+    });
+  });
+
   function openNameView() {
     view('nameView');
     $('switchBtn').classList.add('hidden');
     $('nameTitle').textContent = 'Join class ' + info.class_name;
     var remembered = load('cq_name');
     if (remembered) { $('name').value = remembered; }
+    if (gender) previewFor(gender);
+    paintGenderButtons();
     $('name').focus();
   }
 
@@ -47,9 +85,11 @@
     hideError($('nameError'));
     var name = $('name').value.trim();
     if (!name) { showError($('nameError'), 'Type your name first.'); return; }
+    if (!gender) { showError($('nameError'), 'Pick girl or boy so we can set your colours.'); return; }
     $('nameBtn').disabled = true; $('nameBtn').textContent = 'Joining...';
     try {
-      var res = await rpc('qz_join', { p_code: code, p_name: name });
+      var res = await rpc('qz_join', { p_code: code, p_name: name, p_gender: gender });
+      if (res.palette) { applyPalette(res.palette); save('cq_palette_' + code, res.palette); }
       token = res.token; myName = res.name;
       save(playerKey, { token: token, name: myName });
       save('cq_name', myName);
@@ -64,7 +104,7 @@
 
   $('switchBtn').addEventListener('click', function () {
     if (!confirm('Switch to a different player on this device?')) return;
-    drop(playerKey); drop('cq_name');
+    drop(playerKey); drop('cq_name'); drop('cq_gender');
     token = null; myName = null; state = null;
     if (poll) { clearInterval(poll); poll = null; }
     openNameView();
@@ -109,6 +149,7 @@
   function render() {
     if (!state) return;
     $('switchBtn').classList.remove('hidden');
+    if (state.palette) applyPalette(state.palette);
     checkBonus();
     if (state.status === 'ended') return renderEnd();
     if (state.status === 'lobby') return renderLobby();

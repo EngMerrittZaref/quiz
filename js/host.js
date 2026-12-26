@@ -13,6 +13,7 @@
   var awardStudent = null;
   var awardCloseTimer = null;
   var classThemes = {};
+  var palettes = [];
   var THEMES = [
     { key: 'nectarine', label: 'Nectarine', sw: '#D7897F' },
     { key: 'peche', label: 'Pêche', sw: '#F9B95C' },
@@ -44,10 +45,12 @@
     try {
       classes = await rpc('qz_classes', { p_token: token });
       behaviors = await rpc('qz_behaviors', { p_token: token });
+      palettes = await rpc('qz_palettes', { p_token: token });
       var themed = await rpc('qz_themes', { p_token: token });
       classThemes = {};
       themed.forEach(function (x) { classThemes[x.id] = x.theme; });
       renderClasses();
+      renderPalettes();
       $('logoutBtn').classList.remove('hidden');
       view('classesView');
     } catch (ex) {
@@ -143,6 +146,37 @@
     });
   }
 
+  function renderPalettes() {
+    var host = $('paletteList');
+    if (!host) return;
+    host.innerHTML = '';
+    palettes.forEach(function (p, i) {
+      var row = document.createElement('div');
+      row.className = 'palRow';
+      var sws = document.createElement('span'); sws.className = 'sws';
+      [p.c1, p.c2, p.c3].forEach(function (c) {
+        var d = document.createElement('i'); d.style.background = c; sws.appendChild(d);
+      });
+      var lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = 'Palette ' + p.slot;
+      row.appendChild(sws); row.appendChild(lbl);
+      [['girl', 'Girls'], ['boy', 'Boys'], ['unused', 'Unused']].forEach(function (opt) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (p.audience === opt[0] ? ' on' : '');
+        b.textContent = opt[1];
+        b.addEventListener('click', async function () {
+          try {
+            await rpc('qz_palette_set', { p_token: token, p_id: p.id, p_audience: opt[0] });
+            palettes = await rpc('qz_palettes', { p_token: token });
+            renderPalettes();
+          } catch (ex) { alert(ex.message); }
+        });
+        row.appendChild(b);
+      });
+      host.appendChild(row);
+    });
+  }
+
   $('newClassForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     hideError($('newClassError'));
@@ -234,7 +268,7 @@
         try { await rpc('qz_student_delete', { p_token: token, p_id: st.id }); await openClass(currentClass.id); }
         catch (ex) { alert(ex.message); }
       });
-      card.appendChild(avatarFor(st.name));
+      card.appendChild(avatarFor(st.name, st.palette_c1));
       card.appendChild(nm); card.appendChild(tot); card.appendChild(rm);
       card.addEventListener('click', function () { openAward(st, null); });
       grid.appendChild(card);
@@ -635,7 +669,7 @@
       btn.type = 'button';
       btn.className = 'player';
       btn.style.cssText = 'border:none;font:inherit;cursor:pointer';
-      btn.appendChild(avatarFor(p.name));
+      btn.appendChild(avatarFor(p.name, p.palette_c1));
       btn.appendChild(document.createTextNode(p.name + (p.score ? ' • ' + p.score : '')));
       btn.addEventListener('click', function () {
         openAward({ id: p.student_id, name: p.name, total: 0 }, s.code);
