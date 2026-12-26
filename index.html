@@ -17,6 +17,10 @@
     <h1>Join the quiz</h1>
     <p class="muted">Type the 6-digit code your teacher wrote on the board.</p>
   </div>
+  <section class="card hidden" id="rulesCard">
+    <h2>Our rules</h2>
+    <ol class="rulesBox" id="rulesList"></ol>
+  </section>
   <form class="card stack" id="codeForm" novalidate>
     <label for="code">Class code</label>
     <input id="code" class="code-in" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" required>
@@ -24,10 +28,6 @@
     <button class="btn" type="submit" id="codeBtn">Join</button>
   </form>
   <p class="center muted" id="savedName"></p>
-  <section class="card hidden" id="rulesCard">
-    <h2>Our rules</h2>
-    <ol class="rulesBox" id="rulesList"></ol>
-  </section>
   <div class="foot"><a href="host.html">Teacher? Open the teacher area</a></div>
 </main>
 <script src="js/api.js"></script>
