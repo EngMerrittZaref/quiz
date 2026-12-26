@@ -258,7 +258,7 @@
     if (!host) return;
     host.innerHTML = '';
     if (!rules.length) {
-      host.innerHTML = '<p class="muted">No rules yet. Add the first one below; students see them on the page where they enter the code.</p>';
+      host.innerHTML = '<p class="muted">No rules yet. Add the first one below and the class will see it on the page where they enter the code.</p>';
       return;
     }
     rules.forEach(function (r) {
