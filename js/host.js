@@ -135,6 +135,7 @@
       var nm = document.createElement('span'); nm.className = 'cname'; nm.textContent = c.name;
       var mt = document.createElement('span'); mt.className = 'cmeta';
       mt.textContent = c.students + (c.students === 1 ? ' student' : ' students');
+      if (c.students) { mt.textContent += ' · ' + (c.boys || 0) + 'B ' + (c.girls || 0) + 'G'; }
       b.appendChild(nm); b.appendChild(mt);
       b.addEventListener('click', function () { openClass(c.id); });
       host.appendChild(b);
@@ -167,6 +168,9 @@
   function renderClass() {
     var c = currentClass;
     $('className').textContent = c.name;
+    var girls = c.students.filter(function (x) { return x.gender === 'girl'; }).length;
+    var boys = c.students.filter(function (x) { return x.gender === 'boy'; }).length;
+    $('classHeadcount').textContent = c.students.length + ' students  •  ' + boys + ' boys  •  ' + girls + ' girls';
     $('qCount').textContent = c.questions.length;
     $('studentCount').textContent = c.students.length;
     $('playHint').textContent = c.questions.length
