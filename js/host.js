@@ -213,7 +213,14 @@
     currentClass.students.forEach(function (st) {
       var card = document.createElement('div');
       card.className = 'student';
-      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = st.name;
+      var nm = document.createElement('span'); nm.className = 'nm';
+      var nmb = document.createElement('b'); nmb.textContent = st.name;
+      nm.appendChild(nmb);
+      if (st.sessions_count) {
+        var sub = document.createElement('small');
+        sub.textContent = st.present_count + ' / ' + st.sessions_count + ' present';
+        nm.appendChild(sub);
+      }
       var tot = document.createElement('span'); tot.className = 'tot'; tot.textContent = st.total;
       var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'rm'; rm.textContent = '×';
       rm.title = 'Remove student';
@@ -349,7 +356,8 @@
       var body = document.createElement('div'); body.className = 'body';
       var b = document.createElement('b'); b.textContent = 'Code ' + s.code + ' • ' + new Date(s.created_at).toLocaleDateString();
       var s2 = document.createElement('span');
-      s2.textContent = s.players + ' players' + (s.top.length ? ' • winner: ' + s.top[0].name + ' (' + s.top[0].score + ')' : '');
+      s2.textContent = s.players + ' players • ' + (s.present || 0) + ' present' +
+        (s.top.length ? ' • winner: ' + s.top[0].name + ' (' + s.top[0].score + ')' : '');
       body.appendChild(b); body.appendChild(s2);
       row.appendChild(body);
       sessions.appendChild(row);
@@ -631,9 +639,12 @@
       chips.appendChild(btn);
     });
 
+    renderAttendance(s);
+
     var isLobby = s.status === 'lobby';
     var isEnded = s.status === 'ended';
     $('playersCard').classList.toggle('hidden', isEnded);
+    $('attendanceCard').classList.toggle('hidden', isEnded);
     $('lobbyCard').classList.toggle('hidden', !isLobby);
     $('runCard').classList.toggle('hidden', isLobby || isEnded);
     $('boardCard').classList.toggle('hidden', !isEnded);
@@ -691,6 +702,35 @@
     $('nextBtn').classList.toggle('hidden', s.status !== 'reveal' || !hasNext);
     $('finishBtn').classList.toggle('hidden', s.status !== 'reveal' || hasNext);
     startRunTimer();
+  }
+
+  function renderAttendance(s) {
+    var rows = s.attendance || [];
+    var present = rows.filter(function (r) { return r.present; }).length;
+    $('attPill').textContent = present + ' / ' + rows.length + ' present';
+    var host = $('attChips');
+    host.innerHTML = '';
+    if (!rows.length) {
+      host.innerHTML = '<span class="muted">No students in this class yet. Add them in the class screen.</span>';
+    }
+    rows.forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip ' + (r.present ? 'pos' : '');
+      b.style.cssText = 'border:none;font:inherit;cursor:pointer;' + (r.present ? '' : 'background:#f1f3f4;color:#8a9aa1');
+      b.textContent = (r.present ? '✓ ' : '○ ') + r.name;
+      b.addEventListener('click', function () { toggleAttendance(r); });
+      host.appendChild(b);
+    });
+  }
+
+  async function toggleAttendance(row) {
+    try {
+      await rpc('qz_attendance_set', {
+        p_token: token, p_code: liveCode, p_student_id: row.student_id, p_present: !row.present
+      });
+      await refreshHost();
+    } catch (ex) { alert(ex.message); }
   }
 
   function fillBoard(list, rows) {

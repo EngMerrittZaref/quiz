@@ -150,3 +150,5 @@ body{background-image:radial-gradient(circle at 1px 1px, rgba(16,48,58,.055) 1px
 .scorebar .who{display:flex;align-items:center;gap:8px}
 .lb .nmcell{display:flex;align-items:center;gap:9px;min-width:0}
 .player{display:inline-flex;align-items:center;gap:7px}
+.student .nm b{display:block;font-size:15px;font-weight:800;line-height:1.2}
+.student .nm small{display:block;color:var(--muted);font-size:11px;font-weight:700;line-height:1.3}
