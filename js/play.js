@@ -113,7 +113,7 @@
         ['Attendance', d.present, 'lessons you were present'],
         ['Absence', d.absent, 'lessons you missed'],
         ['Participation', d.participation, 'positive marks'],
-        ['Points', d.total, d.quiz_points + ' from quizzes']
+        ['Points', d.total, 'Level ' + d.level + ' · ' + d.quiz_points + ' from quizzes']
       ].forEach(function (row) {
         var el = document.createElement('div'); el.className = 'stat';
         var k = document.createElement('div'); k.className = 'k'; k.textContent = row[0];
