@@ -12,6 +12,22 @@
   var bForm = { id: null, kind: 'positive' };
   var awardStudent = null;
   var awardCloseTimer = null;
+  var classThemes = {};
+  var THEMES = [
+    { key: 'teal', label: 'Teal', sw: '#0e7c86' },
+    { key: 'sunny', label: 'Sunny', sw: '#e8590c' },
+    { key: 'bubblegum', label: 'Bubblegum', sw: '#d6336c' },
+    { key: 'mint', label: 'Mint', sw: '#0f9d58' },
+    { key: 'sky', label: 'Sky', sw: '#1c7ed6' },
+    { key: 'grape', label: 'Grape', sw: '#7048e8' },
+    { key: 'lemon', label: 'Lemon', sw: '#6f9c02' },
+    { key: 'berry', label: 'Berry', sw: '#b5179e' }
+  ];
+
+  function applyTheme(name) {
+    document.documentElement.setAttribute('data-theme', name || 'teal');
+  }
+  applyTheme('teal');
 
   var views = ['gateView', 'classesView', 'classView', 'liveView'];
   function view(name) {
@@ -24,6 +40,9 @@
     try {
       classes = await rpc('qz_classes', { p_token: token });
       behaviors = await rpc('qz_behaviors', { p_token: token });
+      var themed = await rpc('qz_themes', { p_token: token });
+      classThemes = {};
+      themed.forEach(function (x) { classThemes[x.id] = x.theme; });
       renderClasses();
       $('logoutBtn').classList.remove('hidden');
       view('classesView');
@@ -102,7 +121,12 @@
       card.style.cssText = 'width:100%;text-align:left;cursor:pointer;display:block';
       var h = document.createElement('div');
       h.className = 'split';
-      var name = document.createElement('h2'); name.style.margin = '0'; name.textContent = c.name;
+      var name = document.createElement('h2'); name.style.margin = '0';
+      var dot = document.createElement('span'); dot.className = 'classDot';
+      var sw = (THEMES.filter(function (t) { return t.key === classThemes[c.id]; })[0] || THEMES[0]).sw;
+      dot.style.background = sw;
+      name.appendChild(dot);
+      name.appendChild(document.createTextNode(c.name));
       var pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = c.students + ' students';
       h.appendChild(name); h.appendChild(pill);
       var meta = document.createElement('p');
@@ -148,11 +172,36 @@
       : 'Add at least one question before you start a session.';
     $('startSessionBtn').disabled = !c.questions.length;
 
+    applyTheme(classThemes[currentClass.id]);
+    renderThemeRow();
     renderStudents();
     renderBehaviors();
     renderQuestions();
     renderSessions();
     resetQuestionForm();
+  }
+
+  function renderThemeRow() {
+    var row = $('themeRow');
+    row.innerHTML = '';
+    THEMES.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'themeChip' + (classThemes[currentClass.id] === t.key ? ' on' : '');
+      var sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = t.sw;
+      b.appendChild(sw);
+      b.appendChild(document.createTextNode(t.label));
+      b.addEventListener('click', async function () {
+        try {
+          await rpc('qz_class_theme', { p_token: token, p_id: currentClass.id, p_theme: t.key });
+          classThemes[currentClass.id] = t.key;
+          applyTheme(t.key);
+          renderThemeRow();
+          renderClasses();
+        } catch (ex) { alert(ex.message); }
+      });
+      row.appendChild(b);
+    });
   }
 
   function renderStudents() {
@@ -308,6 +357,7 @@
 
   $('backBtn').addEventListener('click', function () {
     if (pollId) { clearInterval(pollId); pollId = null; }
+    applyTheme('teal');
     boot();
   });
   $('backToClassBtn').addEventListener('click', function () { openClass(currentClass.id); });
@@ -510,7 +560,9 @@
       else if (currentClass) {
         var refreshed = await rpc('qz_class', { p_token: token, p_id: currentClass.id });
         currentClass = refreshed;
-        renderStudents();
+        applyTheme(classThemes[currentClass.id]);
+    renderThemeRow();
+    renderStudents();
       }
     } catch (ex) {
       var done = $('awardDone');

@@ -15,6 +15,7 @@
     try { info = await rpc('qz_peek', { p_code: code }); }
     catch (ex) { fatal(ex.message); return; }
     $('classLabel').textContent = 'Class ' + info.class_name;
+    document.documentElement.setAttribute('data-theme', info.theme || 'teal');
 
     var saved = load(playerKey);
     if (saved && saved.token) {

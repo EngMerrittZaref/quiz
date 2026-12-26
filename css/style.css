@@ -117,3 +117,23 @@ a{color:var(--teal)}
 .chip.pos{border-color:#bfe6cd;background:#eefaf2;color:#146c3a}
 .chip.neg{border-color:#f0c9c9;background:#fdeeee;color:#8f2a2a}
 @media (min-width:640px){ .sheet{align-items:center} .sheet .panel{border-radius:20px} }
+/* ---- per-class themes ---- */
+html[data-theme="teal"]{--teal:#0e7c86;--teal-dark:#0b5a62;--teal-soft:#e3f3f4;--gold:#b8860b;--gold-dark:#8a6508;--gold-soft:#fbf3dc;--bg:#f7fbfb}
+html[data-theme="sunny"]{--teal:#e8590c;--teal-dark:#b84508;--teal-soft:#fdece1;--gold:#1c7ed6;--gold-dark:#14559c;--gold-soft:#e7f1fc;--bg:#fff8f3}
+html[data-theme="bubblegum"]{--teal:#d6336c;--teal-dark:#a32352;--teal-soft:#fde8ef;--gold:#7048e8;--gold-dark:#5433b0;--gold-soft:#eee8fd;--bg:#fff5f9}
+html[data-theme="mint"]{--teal:#0f9d58;--teal-dark:#0a7442;--teal-soft:#e4f6ea;--gold:#d6336c;--gold-dark:#a32352;--gold-soft:#fde8ef;--bg:#f4fdf7}
+html[data-theme="sky"]{--teal:#1c7ed6;--teal-dark:#14559c;--teal-soft:#e7f1fc;--gold:#e8590c;--gold-dark:#b84508;--gold-soft:#fdece1;--bg:#f5faff}
+html[data-theme="grape"]{--teal:#7048e8;--teal-dark:#5433b0;--teal-soft:#eee8fd;--gold:#0ca678;--gold-dark:#087f5b;--gold-soft:#e3f7ef;--bg:#faf7ff}
+html[data-theme="lemon"]{--teal:#6f9c02;--teal-dark:#4f7002;--teal-soft:#f2f8dd;--gold:#d6336c;--gold-dark:#a32352;--gold-soft:#fde8ef;--bg:#fdfef5}
+html[data-theme="berry"]{--teal:#b5179e;--teal-dark:#8a1178;--teal-soft:#fbe9f7;--gold:#1c7ed6;--gold-dark:#14559c;--gold-soft:#e7f1fc;--bg:#fff5fd}
+.btn.gold{background:var(--gold);color:#fff;box-shadow:0 4px 0 var(--gold-dark)}
+.btn.gold:active{box-shadow:0 2px 0 var(--gold-dark)}
+.top{border-bottom-color:var(--gold)}
+.themeRow{display:flex;flex-wrap:wrap;gap:8px}
+.themeChip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:800;cursor:pointer;font-family:inherit;font-size:15px;color:var(--ink)}
+.themeChip.on{border-color:var(--ink)}
+.themeChip .sw{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}
+.classDot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:middle}
+.brand .mark{flex:0 0 auto;display:block}
+body{background-image:radial-gradient(circle at 1px 1px, rgba(16,48,58,.055) 1px, transparent 0);background-size:22px 22px}
+.card{background-image:none}
