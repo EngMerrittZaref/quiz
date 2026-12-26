@@ -206,6 +206,118 @@
     });
   }
 
+  function renderPalettes() {
+    var host = $('paletteList');
+    if (!host) return;
+    host.innerHTML = '';
+    palettes.forEach(function (p) {
+      var row = document.createElement('div');
+      row.className = 'palRow';
+      var sws = document.createElement('span'); sws.className = 'sws';
+      [p.c1, p.c2, p.c3].forEach(function (c) {
+        var d = document.createElement('i'); d.style.background = c; sws.appendChild(d);
+      });
+      var lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = 'Palette ' + p.slot;
+      row.appendChild(sws); row.appendChild(lbl);
+      [['girl', 'Girls'], ['boy', 'Boys'], ['unused', 'Unused']].forEach(function (opt) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (p.audience === opt[0] ? ' on' : '');
+        b.textContent = opt[1];
+        b.addEventListener('click', async function () {
+          try {
+            await rpc('qz_palette_set', { p_token: token, p_id: p.id, p_audience: opt[0] });
+            palettes = await rpc('qz_palettes', { p_token: token });
+            renderPalettes();
+          } catch (ex) { alert(ex.message); }
+        });
+        row.appendChild(b);
+      });
+      host.appendChild(row);
+    });
+  }
+
+  function renderRules() {
+    var host = $('ruleList');
+    if (!host) return;
+    host.innerHTML = '';
+    if (!rules.length) {
+      host.innerHTML = '<p class="muted">No rules yet. Add the first one below; students see them on the page where they enter the code.</p>';
+      return;
+    }
+    rules.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'ruleItem' + (r.visible ? '' : ' off');
+      var txt = document.createElement('div'); txt.className = 'txt';
+      txt.appendChild(document.createTextNode(r.body));
+      var small = document.createElement('small'); small.textContent = r.visible ? 'Showing' : 'Hidden';
+      txt.appendChild(small);
+      var acts = document.createElement('div'); acts.className = 'acts';
+      function mk(label, cls, fn) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn small ' + cls; b.textContent = label;
+        b.addEventListener('click', fn); return b;
+      }
+      acts.appendChild(mk('\u2191', 'ghost', function () { moveRule(r, -1); }));
+      acts.appendChild(mk('\u2193', 'ghost', function () { moveRule(r, 1); }));
+      acts.appendChild(mk(r.visible ? 'Hide' : 'Show', 'ghost', function () { saveRule(r, r.body, !r.visible); }));
+      acts.appendChild(mk('Edit', 'ghost', function () { startRuleEdit(r); }));
+      acts.appendChild(mk('Delete', 'danger', async function () {
+        if (!confirm('Delete this rule?')) return;
+        try { await rpc('qz_rule_delete', { p_token: token, p_id: r.id }); await loadRules(); } catch (ex) { alert(ex.message); }
+      }));
+      row.appendChild(txt); row.appendChild(acts);
+      host.appendChild(row);
+    });
+  }
+
+  async function loadRules() {
+    rules = await rpc('qz_rules', { p_token: token });
+    renderRules();
+  }
+
+  async function saveRule(rule, body, visible) {
+    try {
+      await rpc('qz_rule_update', { p_token: token, p_id: rule.id, p_body: body, p_visible: visible });
+      await loadRules();
+    } catch (ex) { alert(ex.message); }
+  }
+
+  async function moveRule(rule, dir) {
+    try { await rpc('qz_rule_move', { p_token: token, p_id: rule.id, p_dir: dir }); await loadRules(); }
+    catch (ex) { alert(ex.message); }
+  }
+
+  function startRuleEdit(rule) {
+    ruleEditing = rule.id;
+    $('ruleBody').value = rule.body;
+    $('ruleSave').textContent = 'Save rule';
+    $('ruleCancel').classList.remove('hidden');
+    $('ruleForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  $('ruleCancel').addEventListener('click', function () {
+    ruleEditing = null;
+    $('ruleBody').value = '';
+    $('ruleSave').textContent = 'Add rule';
+    $('ruleCancel').classList.add('hidden');
+  });
+
+  $('ruleForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    hideError($('ruleError'));
+    var body = $('ruleBody').value.trim();
+    if (!body) { showError($('ruleError'), 'Type the rule.'); return; }
+    try {
+      if (ruleEditing) {
+        await rpc('qz_rule_update', { p_token: token, p_id: ruleEditing, p_body: body, p_visible: true });
+      } else {
+        await rpc('qz_rule_add', { p_token: token, p_body: body });
+      }
+      $('ruleCancel').click();
+      await loadRules();
+    } catch (ex) { showError($('ruleError'), ex.message); }
+  });
+
   function renderStudents() {
     var grid = $('studentGrid');
     grid.innerHTML = '';
