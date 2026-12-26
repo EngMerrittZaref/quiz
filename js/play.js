@@ -98,7 +98,7 @@
     } catch (ex) {
       showError($('nameError'), ex.message);
     } finally {
-      $('nameBtn').disabled = false; $('nameBtn').textContent = "Let's play";
+      $('nameBtn').disabled = false; $('nameBtn').textContent = 'Check in (+1 point)';
     }
   });
 
@@ -159,7 +159,7 @@
   function renderLobby() {
     view('lobbyView');
     $('lobbyClass').textContent = 'Class ' + state.class_name;
-    $('lobbyName').textContent = 'Hi ' + state.name + '! Waiting for your teacher to start...';
+    $('lobbyName').textContent = 'Hi ' + state.name + '! You are checked in. Waiting for your teacher to start...';
     $('lobbyCount').textContent = state.players_count;
     $('lobbyTotal').textContent = (state.class_total === null || state.class_total === undefined)
       ? '' : 'Your total in this class: ' + state.class_total;

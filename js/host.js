@@ -275,6 +275,39 @@
     });
   }
 
+  $('exportBtn').addEventListener('click', async function () {
+    try {
+      var data = await rpc('qz_attendance_matrix', { p_token: token, p_class_id: currentClass.id });
+      var sessions = data.sessions || [];
+      var rows = data.rows || [];
+      function q(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+      var head = ['Student'].concat(sessions.map(function (x) {
+        var d = new Date(x.at);
+        return q(d.getDate() + '/' + (d.getMonth() + 1));
+      })).concat(['Present', 'Sessions']);
+      var lines = [head.join(',')];
+      rows.forEach(function (r) {
+        var marks = (r.marks || []).map(function (m) { return m ? 'P' : 'A'; });
+        lines.push([q(r.name)].concat(marks).concat([r.present, sessions.length]).join(','));
+      });
+      var csv = '\ufeff' + lines.join('\r\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (data.class_name || 'class') + ' attendance.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (ex) { alert(ex.message); }
+  });
+
+  $('closeAttBtn').addEventListener('click', async function () {
+    if (!confirm('Close attendance? Everyone who did not check in will be marked absent.')) return;
+    try {
+      var res = await rpc('qz_attendance_close', { p_token: token, p_code: liveCode });
+      await refreshHost();
+      alert('Attendance closed. ' + res.absent_added + ' marked absent.');
+    } catch (ex) { alert(ex.message); }
+  });
+
   $('studentForm').addEventListener('submit', async function (e) {
     e.preventDefault();
     hideError($('studentError'));

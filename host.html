@@ -78,6 +78,9 @@
       <div class="split"><h2 style="margin:0">Students</h2><span class="pill" id="studentCount">0</span></div>
       <p class="muted" style="margin:6px 0 10px">Tap a student to give a positive or negative mark. Their total updates right away.</p>
       <div class="students" id="studentGrid"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost" type="button" id="exportBtn">Download attendance sheet (Excel)</button>
+      </div>
       <form class="row" id="studentForm" style="margin-top:12px">
         <input id="studentName" type="text" maxlength="24" placeholder="Add a student name" autocomplete="off">
         <button class="btn" type="submit" style="flex:0 0 auto;width:auto">Add</button>
@@ -171,6 +174,9 @@
       <div class="split"><h2 style="margin:0">Attendance</h2><span class="pill" id="attPill">0 / 0</span></div>
       <p class="muted" style="margin:6px 0 0">Students who join with the code are marked present. Tap a name to change it.</p>
       <div class="players" id="attChips"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ghost small" type="button" id="closeAttBtn">Close attendance (mark the rest absent)</button>
+      </div>
     </div>
 
     <div class="card hidden" id="lobbyCard">
