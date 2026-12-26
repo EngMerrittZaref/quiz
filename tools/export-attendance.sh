@@ -10,19 +10,19 @@ mkdir -p /tmp/qz-sync
 psql -X -At <<'SQL' > /tmp/qz-sync/matrix.json
 select jsonb_object_agg(c.name, jsonb_build_object(
   'sessions', (select coalesce(jsonb_agg(jsonb_build_object('code', s.code, 'date', to_char(s.created_at, 'DD/MM/YYYY')) order by s.created_at),'[]'::jsonb)
-                 from public.qz_sessions s where s.class_id = c.id and s.status = 'ended'),
+                 from public.qz_sessions s where s.class_id = c.id and s.status = 'ended' and s.attendance_closed),
   'rows', (select coalesce(jsonb_agg(jsonb_build_object(
         'name', st.name,
         'total', st.total,
         'marks', (select coalesce(jsonb_agg(coalesce((select a.present from public.qz_attendance a
                     where a.session_id = s2.id and a.student_id = st.id), false) order by s2.created_at),'[]'::jsonb)
-                  from public.qz_sessions s2 where s2.class_id = c.id and s2.status = 'ended')
+                  from public.qz_sessions s2 where s2.class_id = c.id and s2.status = 'ended' and s2.attendance_closed)
       ) order by st.name),'[]'::jsonb)
     from public.qz_students st where st.class_id = c.id)
 ))::text
 from public.qz_classes c;
 SQL
-psql -X -Atc "select coalesce(jsonb_agg(distinct c.name),'[]'::jsonb)::text from public.qz_sessions s join public.qz_classes c on c.id = s.class_id where s.attendance_closed and s.synced_at is null" > /tmp/qz-sync/pending.json
+psql -X -Atc "select coalesce(jsonb_agg(distinct c.name),'[]'::jsonb)::text from public.qz_sessions s join public.qz_classes c on c.id = s.class_id where s.attendance_closed and s.status = 'ended' and s.synced_at is null" > /tmp/qz-sync/pending.json
 python3 - <<'PY'
 import json, re
 from pathlib import Path
