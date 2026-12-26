@@ -116,8 +116,8 @@
       $('meClass').textContent = 'Class ' + d.class_name;
       $('meStats').innerHTML = '';
       [
-        ['Attendance', d.present, 'lessons you were present'],
-        ['Absence', d.absent, 'lessons you missed'],
+        ['Attendance', d.weeks_present + ' / ' + (d.term_weeks || '?'), 'weeks present' + (d.term_rate != null ? ' · ' + d.term_rate + '% of the term' : '')],
+        ['This week', d.week_present ? 'Here' : 'Away', d.week_rate != null ? d.week_rate + '% this week' : 'no lesson yet this week'],
         ['Participation', d.participation, 'positive marks'],
         ['Points', d.total, 'Level ' + d.level + ' · ' + d.quiz_points + ' from quizzes']
       ].forEach(function (row) {

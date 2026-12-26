@@ -167,11 +167,13 @@
       var d = await rpc('qz_teacher_dashboard', { p_token: token });
       var att = d.present + d.absent;
       var rate = att ? Math.round((d.present / att) * 100) : 0;
-      $('greetLine').textContent = d.classes + ' classes, ' + d.students + ' students, ' + d.sessions + ' lessons played.';
+      $('greetLine').textContent = d.classes + ' classes, ' + d.students + ' students, ' + d.sessions + ' lessons played' +
+        (d.term_weeks ? ' · term is ' + d.term_weeks + ' study weeks' : ' · add the number of study weeks to get term percentages');
       $('dashStats').innerHTML = '';
       [
         ['Students', d.students, d.girls + ' girls · ' + d.boys + ' boys'],
-        ['Attendance', rate + '%', d.present + ' present · ' + d.absent + ' absent'],
+        ['Attendance', (d.term_rate == null ? '—' : d.term_rate + '%') + ' term',
+          'This week ' + (d.week_rate == null ? '—' : d.week_rate + '%') + ' · ' + d.present + ' present · ' + d.absent + ' absent'],
         ['Points', d.points, d.positive + ' positive · ' + d.negative + ' negative marks'],
         ['Lessons', d.sessions, d.classes + ' classes running']
       ].forEach(function (row) {
