@@ -11,6 +11,7 @@
   var qForm = { kind: 'mcq', options: ['', ''], correct: 0, seconds: 20, editing: null };
   var bForm = { id: null, kind: 'positive' };
   var awardStudent = null;
+  var awardCloseTimer = null;
 
   var views = ['gateView', 'classesView', 'classView', 'liveView'];
   function view(name) {
@@ -500,6 +501,11 @@
       done.classList.remove('hidden');
       awardStudent.total = res.total;
       $('awardTotal').textContent = 'Class total: ' + res.total;
+      clearTimeout(awardCloseTimer);
+      awardCloseTimer = setTimeout(function () {
+        awardStudent = null;
+        $('awardSheet').classList.add('hidden');
+      }, 1400);
       if (liveCode && hostState) { await refreshHost(); }
       else if (currentClass) {
         var refreshed = await rpc('qz_class', { p_token: token, p_id: currentClass.id });
@@ -515,6 +521,7 @@
   }
 
   $('awardClose').addEventListener('click', function () {
+    clearTimeout(awardCloseTimer);
     awardStudent = null;
     $('awardSheet').classList.add('hidden');
   });
