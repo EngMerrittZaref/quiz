@@ -5,7 +5,7 @@
   var playerKey = 'cq_player_' + code;
   var gender = load('cq_gender') || null;
   var palettes = [];
-  var token = null, myName = null, state = null, answering = false, poll = null;
+  var token = null, myName = null, state = null, answering = false, poll = null, viewingMe = false;
   var info = null;
 
   var views = ['nameView', 'lobbyView', 'quizView', 'endView', 'meView'];
