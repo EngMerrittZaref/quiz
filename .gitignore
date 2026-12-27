@@ -1,1 +1,4 @@
 supabase/
+
+# local schema dumps (kept out of the public repo)
+supabase/
