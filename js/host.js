@@ -101,6 +101,7 @@
       var res = gateMode === 'create'
         ? await rpc('qz_teacher_create', { p_pass: pass })
         : await rpc('qz_teacher_login', { p_pass: pass });
+      if (res && res.ok === false) { showError($('gateError'), res.error || 'Wrong passcode.'); return; }
       token = res.token;
       save('cq_teacher', token);
       $('pass').value = ''; $('pass2').value = '';
