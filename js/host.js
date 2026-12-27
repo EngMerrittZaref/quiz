@@ -159,6 +159,11 @@
         $('paletteCard').classList.remove('hidden');
         $('paletteCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
+      if (b.dataset.go === 'settings') {
+        await loadDashboard();
+        view('dashView');
+        $('settingsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
   });
 
