@@ -56,6 +56,46 @@
             <div id="dashTop"></div>
           </div>
         </div>
+        <div class="listCard" id="settingsCard">
+          <h3>Lab settings</h3>
+          <p class="muted" style="margin:0 0 12px">Two numbers that change how your dashboards count. Nothing else on the site changes.</p>
+          <div class="setRow">
+            <div class="setLabel">
+              <b>Study weeks in the term</b>
+              <small>Term percentages and each student's attendance out of the whole term use this number.</small>
+            </div>
+            <div class="setInput">
+              <button class="btn ghost small stepBtn" type="button" id="weeksMinus" aria-label="One week less">&minus;</button>
+              <input id="weeksInput" type="number" inputmode="numeric" min="1" max="60" step="1" placeholder="?">
+              <button class="btn ghost small stepBtn" type="button" id="weeksPlus" aria-label="One week more">+</button>
+              <button class="btn small saveBtn" type="button" id="weeksSave">Save</button>
+            </div>
+          </div>
+          <div class="quickRow" id="weeksQuick">
+            <button class="chip" type="button" data-weeks="8">8 weeks</button>
+            <button class="chip" type="button" data-weeks="10">10 weeks</button>
+            <button class="chip" type="button" data-weeks="12">12 weeks</button>
+            <button class="chip" type="button" data-weeks="14">14 weeks</button>
+          </div>
+          <div class="setRow" style="margin-top:14px">
+            <div class="setLabel">
+              <b>Points for each level</b>
+              <small>A student goes up one level each time they earn this many points, from quizzes and behaviour together.</small>
+            </div>
+            <div class="setInput">
+              <button class="btn ghost small stepBtn" type="button" id="stepMinus" aria-label="Fewer points per level">&minus;</button>
+              <input id="stepInput" type="number" inputmode="numeric" min="10" step="10">
+              <button class="btn ghost small stepBtn" type="button" id="stepPlus" aria-label="More points per level">+</button>
+              <button class="btn small saveBtn" type="button" id="stepSave">Save</button>
+            </div>
+          </div>
+          <div class="quickRow" id="stepQuick">
+            <button class="chip" type="button" data-step="100">100 points</button>
+            <button class="chip" type="button" data-step="250">250 points</button>
+            <button class="chip" type="button" data-step="500">500 points</button>
+          </div>
+          <p class="note hidden" id="settingsNote"></p>
+        </div>
       </div>
     </div>
   </section>

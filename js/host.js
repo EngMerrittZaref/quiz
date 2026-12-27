@@ -168,7 +168,7 @@
       var att = d.present + d.absent;
       var rate = att ? Math.round((d.present / att) * 100) : 0;
       $('greetLine').textContent = d.classes + ' classes, ' + d.students + ' students, ' + d.sessions + (d.sessions === 1 ? ' lesson played' : ' lessons played') +
-        (d.term_weeks ? ' · term is ' + d.term_weeks + ' study weeks' : ' · add the number of study weeks to get term percentages');
+        (d.term_weeks ? ' · term is ' + d.term_weeks + ' study weeks' : ' · set the study weeks in Lab settings below to see term percentages');
       $('dashStats').innerHTML = '';
       [
         ['Students', d.students, d.girls + ' girls · ' + d.boys + ' boys'],
@@ -224,7 +224,79 @@
         row.appendChild(l); row.appendChild(rt); top.appendChild(row);
       });
     } catch (ex) { fatal(ex.message); }
+    await loadSettings();
   }
+
+  async function loadSettings() {
+    try {
+      var st = await rpc('qz_settings_get', { p_token: token });
+      $('weeksInput').value = st.term_weeks || '';
+      $('stepInput').value = st.level_step || '250';
+      markQuick('weeksQuick', 'weeks', $('weeksInput').value);
+      markQuick('stepQuick', 'step', $('stepInput').value);
+    } catch (ex) { /* the dashboard still works if this call fails */ }
+  }
+
+  function markQuick(rowId, attr, value) {
+    Array.prototype.forEach.call($(rowId).children, function (b) {
+      b.classList.toggle('on', String(b.dataset[attr]) === String(value));
+    });
+  }
+
+  function settingsNote(text, ok) {
+    var n = $('settingsNote');
+    n.textContent = text;
+    n.classList.remove('hidden');
+    n.classList.toggle('ok', !!ok);
+    if (ok) {
+      setTimeout(function () { n.classList.add('hidden'); n.classList.remove('ok'); }, 4000);
+    }
+  }
+
+  function nudgeNumber(id, delta, min, max) {
+    var input = $(id);
+    var n = parseInt(input.value, 10);
+    if (isNaN(n)) { n = delta > 0 ? min : max; }
+    else { n = n + delta; }
+    input.value = Math.min(max, Math.max(min, n));
+  }
+
+  async function saveSetting(key, inputId, btnId) {
+    var input = $(inputId), btn = $(btnId);
+    var raw = String(input.value || '').trim();
+    hideError($('settingsNote'));
+    btn.disabled = true;
+    try {
+      await rpc('qz_setting_set', { p_token: token, p_key: key, p_value: raw });
+      settingsNote(key === 'term_weeks'
+        ? 'Saved. Term percentages now use ' + raw + ' study weeks.'
+        : 'Saved. Each level now costs ' + raw + ' points.', true);
+      await loadDashboard();
+    } catch (ex) {
+      settingsNote(ex.message, false);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  $('weeksMinus').addEventListener('click', function () { nudgeNumber('weeksInput', -1, 1, 60); markQuick('weeksQuick', 'weeks', $('weeksInput').value); });
+  $('weeksPlus').addEventListener('click', function () { nudgeNumber('weeksInput', 1, 1, 60); markQuick('weeksQuick', 'weeks', $('weeksInput').value); });
+  $('weeksSave').addEventListener('click', function () { saveSetting('term_weeks', 'weeksInput', 'weeksSave'); });
+  $('stepMinus').addEventListener('click', function () { nudgeNumber('stepInput', -25, 10, 100000); markQuick('stepQuick', 'step', $('stepInput').value); });
+  $('stepPlus').addEventListener('click', function () { nudgeNumber('stepInput', 25, 10, 100000); markQuick('stepQuick', 'step', $('stepInput').value); });
+  $('stepSave').addEventListener('click', function () { saveSetting('level_step', 'stepInput', 'stepSave'); });
+  Array.prototype.forEach.call($('weeksQuick').children, function (b) {
+    b.addEventListener('click', function () {
+      $('weeksInput').value = b.dataset.weeks;
+      markQuick('weeksQuick', 'weeks', b.dataset.weeks);
+    });
+  });
+  Array.prototype.forEach.call($('stepQuick').children, function (b) {
+    b.addEventListener('click', function () {
+      $('stepInput').value = b.dataset.step;
+      markQuick('stepQuick', 'step', b.dataset.step);
+    });
+  });
 
   $('togglePalettes').addEventListener('click', function () {
     var card = $('paletteCard');
