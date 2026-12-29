@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BotLab - preview: lab identity</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg class="mark" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12.5" rx="4.5" stroke="var(--teal)" stroke-width="1.9"/><circle cx="9.3" cy="13" r="1.5" fill="var(--teal)"/><circle cx="14.7" cy="13" r="1.5" fill="var(--teal)"/><path d="M12 7V4.2" stroke="var(--teal)" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="3.2" r="1.5" fill="var(--gold)"/><path d="M7.5 16.6h9" stroke="var(--teal)" stroke-width="1.6" stroke-linecap="round"/></svg><div>BotLab<small>AI &amp; robotics class games</small></div></div>
+</header>
+<main class="wrap">
+
+  <section class="labBand">
+    <div class="labTop">
+      <div class="labAvatar">MZ</div>
+      <div class="labNames">
+        <b>Miss Merritt's BotLab</b>
+        <small>AI &amp; robotics lab</small>
+        <span>Marvel International School</span>
+      </div>
+    </div>
+    <p class="labHello">Welcome to the lab. Type the code from the board and let's build something today.</p>
+    <div class="labTags"><span>Grades 5 to 8</span><span>Quiz games</span><span>Points &amp; levels</span></div>
+  </section>
+
+  <div class="center">
+    <h1 style="margin-top:2px">Join the quiz</h1>
+    <p class="muted">Type the 6-digit code your teacher wrote on the board.</p>
+  </div>
+
+  <section class="card hidden" id="rulesCard">
+    <h2>Our rules</h2>
+    <ol class="rulesBox">
+      <li>No food or drink inside the lab.</li>
+      <li>Raise your hand before you speak.</li>
+      <li>Never press the keyboard or mouse repeatedly for no reason; that is how equipment breaks.</li>
+      <li>Handle every part of the computer with care, from the smallest component to the largest.</li>
+      <li>The most important rule: turn off the screen, put your chair back in place, and take your things before you leave.</li>
+    </ol>
+  </section>
+
+  <form class="card stack" id="codeForm" novalidate>
+    <label for="code">Class code</label>
+    <input id="code" class="code-in" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000">
+    <button class="btn" type="submit" id="codeBtn">Join</button>
+  </form>
+  <p class="center muted">This device plays as Mina.</p>
+</main>
+<div class="pv-badge">Preview 2 of 3 - lab identity</div>
+<script src="../js/api.js"></script>
+<script>
+(function () {
+  var input = $('code');
+  input.addEventListener('input', function () { input.value = input.value.replace(/\D/g, '').slice(0, 6); });
+  $('codeForm').addEventListener('submit', function (e) { e.preventDefault(); });
+  input.value = '4829';
+})();
+</script>
+</body>
+</html>

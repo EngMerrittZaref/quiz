@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BotLab - preview: lobby with motion</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body data-theme="bubblegum">
+<header class="top">
+  <div class="brand"><svg class="mark" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12.5" rx="4.5" stroke="var(--teal)" stroke-width="1.9"/><circle cx="9.3" cy="13" r="1.5" fill="var(--teal)"/><circle cx="14.7" cy="13" r="1.5" fill="var(--teal)"/><path d="M12 7V4.2" stroke="var(--teal)" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="3.2" r="1.5" fill="var(--gold)"/><path d="M7.5 16.6h9" stroke="var(--teal)" stroke-width="1.6" stroke-linecap="round"/></svg><div>BotLab<small id="classLabel">Class 5C</small></div></div>
+  <button class="btn small ghost" type="button">Switch player</button>
+</header>
+<main class="wrap">
+  <section class="lobbyHero center">
+    <span class="classBadge"><small>Class</small> 5C</span>
+    <h1 style="margin:14px 0 4px">You're in, Mina!</h1>
+    <p class="note ok" style="display:inline-block">Checked in · +1 point added to your total</p>
+    <div class="countRing" id="ring"><b id="ringNum">5</b></div>
+    <p class="muted" id="ringLine" style="margin:0"><b>Question 1 in 5 seconds</b></p>
+
+    <div class="joinGrid" id="joinGrid"></div>
+    <p class="muted" id="joinCount" style="margin:10px 0 0"><b>7 players joined</b> · more are coming</p>
+    <p class="muted" style="margin:6px 0 0;font-size:13px"><span class="pulse">●</span> live from your teacher's screen</p>
+  </section>
+  <p class="note">Keep this page open. The questions will appear here.</p>
+</main>
+<div class="pv-badge">Preview 3 of 3 - lobby with motion</div>
+<script src="../js/api.js"></script>
+<script>
+(function () {
+  var players = [
+    { name: 'Youssef', you: false }, { name: 'Mina', you: true }, { name: 'Nour', you: false },
+    { name: 'Adam', you: false }, { name: 'Salma', you: false }, { name: 'Omar', you: false },
+    { name: 'Hana', you: false }
+  ];
+  var grid = $('joinGrid');
+  players.forEach(function (p, i) {
+    setTimeout(function () {
+      var chip = document.createElement('span');
+      chip.className = 'joinChip' + (p.you ? ' you' : '');
+      chip.appendChild(avatarFor(p.name));
+      var t = document.createElement('span');
+      t.textContent = p.you ? p.name + ' (you)' : p.name;
+      chip.appendChild(t);
+      grid.appendChild(chip);
+    }, 140 * i);
+  });
+
+  var n = 5, total = 5;
+  var ring = $('ring'), num = $('ringNum'), line = $('ringLine');
+  function paintRing() {
+    var deg = (n / total) * 360;
+    ring.style.background = 'conic-gradient(var(--gold) ' + deg + 'deg, var(--line) ' + deg + 'deg)';
+    num.textContent = n;
+  }
+  paintRing();
+  var t = setInterval(function () {
+    n = n - 1;
+    if (n <= 0) {
+      clearInterval(t);
+      num.textContent = 'Go';
+      line.innerHTML = '<b>Question 1 is here</b>';
+      return;
+    }
+    paintRing();
+    line.innerHTML = '<b>Question 1 in ' + n + ' second' + (n === 1 ? '' : 's') + '</b>';
+  }, 1000);
+})();
+</script>
+</body>
+</html>

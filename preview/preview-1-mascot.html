@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BotLab - preview: mascot</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg class="mark" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12.5" rx="4.5" stroke="var(--teal)" stroke-width="1.9"/><circle cx="9.3" cy="13" r="1.5" fill="var(--teal)"/><circle cx="14.7" cy="13" r="1.5" fill="var(--teal)"/><path d="M12 7V4.2" stroke="var(--teal)" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="3.2" r="1.5" fill="var(--gold)"/><path d="M7.5 16.6h9" stroke="var(--teal)" stroke-width="1.6" stroke-linecap="round"/></svg><div>BotLab<small>AI &amp; robotics class games</small></div></div>
+</header>
+<main class="wrap">
+  <div class="center" style="margin-top:6px">
+    <h1>Join the quiz</h1>
+  </div>
+
+  <div class="mascotWrap">
+    <svg class="mascot" id="mascot" viewBox="0 0 132 132" role="img" aria-label="Bolt the lab robot">
+      <line x1="66" y1="27" x2="66" y2="15" stroke="#0e7c86" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="66" cy="12" r="6" fill="#e0a526"/>
+      <circle cx="66" cy="12" r="10" fill="#e0a526" opacity=".22"/>
+      <rect x="30" y="58" width="14" height="26" rx="7" fill="#0e7c86" class="arm-l"/>
+      <rect x="88" y="58" width="14" height="26" rx="7" fill="#0e7c86" class="arm-r"/>
+      <rect x="20" y="26" width="92" height="78" rx="26" fill="#ffffff" stroke="#0e7c86" stroke-width="4"/>
+      <rect x="33" y="40" width="66" height="40" rx="16" fill="#e3f3f4"/>
+      <g class="eye"><ellipse cx="50" cy="60" rx="9" ry="10" fill="#0e7c86"/><circle cx="47" cy="56.5" r="3" fill="#fff"/></g>
+      <g class="eye"><ellipse cx="82" cy="60" rx="9" ry="10" fill="#0e7c86"/><circle cx="79" cy="56.5" r="3" fill="#fff"/></g>
+      <path id="mouth" d="M56 86 q10 8 20 0" stroke="#0e7c86" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <circle cx="34" cy="78" r="4" fill="#f2b8b5" opacity=".75"/>
+      <circle cx="98" cy="78" r="4" fill="#f2b8b5" opacity=".75"/>
+    </svg>
+    <div class="bubble" id="bubble">Hi! I'm Bolt. Type the 6-digit code from the board and I'll take you in.</div>
+    <div class="codeDots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <section class="card hidden" id="rulesCard">
+    <h2>Our rules</h2>
+    <ol class="rulesBox">
+      <li>No food or drink inside the lab.</li>
+      <li>Raise your hand before you speak.</li>
+      <li>Never press the keyboard or mouse repeatedly for no reason; that is how equipment breaks.</li>
+      <li>Handle every part of the computer with care, from the smallest component to the largest.</li>
+      <li>The most important rule: turn off the screen, put your chair back in place, and take your things before you leave.</li>
+    </ol>
+  </section>
+
+  <form class="card stack" id="codeForm" novalidate>
+    <label for="code">Class code</label>
+    <input id="code" class="code-in" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000">
+    <button class="btn" type="submit" id="codeBtn">Join</button>
+  </form>
+  <p class="center muted">This device plays as Mina.</p>
+  <a class="pv-back" href="preview-1b-mascot-play.html">Preview: the same robot on the game screen</a>
+</main>
+<div class="pv-badge">Preview 1 of 3 - mascot</div>
+<script src="../js/api.js"></script>
+<script>
+(function () {
+  var input = $('code'), bubble = $('bubble'), mascot = $('mascot'), dots = $('dots').children, mouth = $('mouth');
+  var lines = [
+    'Hi! I\'m Bolt. Type the 6-digit code from the board and I\'ll take you in.',
+    'One digit in. Keep going!',
+    'Two. Looking good.',
+    'Three digits - half way.',
+    'Four! I can almost see your class.',
+    'Five. One more digit!',
+    'Got it! Taking you to your class...'
+  ];
+  function paint() {
+    var n = input.value.replace(/\D/g, '').length;
+    Array.prototype.forEach.call(dots, function (d, i) {
+      d.className = i < n ? (n === 6 ? 'gold' : 'on') : '';
+    });
+    bubble.textContent = lines[Math.min(n, 6)];
+    bubble.classList.remove('pop');
+    void bubble.offsetWidth;
+    bubble.classList.add('pop');
+    var shift = n === 0 ? 0 : (n % 2 ? 3 : -3);
+    Array.prototype.forEach.call(mascot.querySelectorAll('.eye'), function (e) {
+      e.style.transform = 'translateX(' + shift + 'px)';
+    });
+    mascot.classList.toggle('happy', n === 6);
+    mouth.setAttribute('d', n === 6 ? 'M54 84 q12 12 24 0' : 'M56 86 q10 8 20 0');
+  }
+  input.addEventListener('input', function () {
+    input.value = input.value.replace(/\D/g, '').slice(0, 6);
+    paint();
+  });
+  $('codeForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (input.value.length !== 6) { input.focus(); return; }
+    mascot.classList.add('happy');
+    bubble.textContent = 'Yes! Opening your class now...';
+  });
+  input.value = '4829';
+  paint();
+})();
+</script>
+</body>
+</html>

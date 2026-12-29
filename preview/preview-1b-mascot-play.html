@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BotLab - preview: mascot on the game screen</title>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="preview.css">
+<style>
+.mascotLine{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.mascotLine .mascot{width:64px;height:64px;flex:0 0 auto}
+.mascotLine .bubble{min-height:0;font-size:14px;padding:10px 12px;text-align:left;flex:1 1 auto;max-width:none}
+.mascotLine .bubble:after{left:14px;bottom:-8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg class="mark" width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12.5" rx="4.5" stroke="var(--teal)" stroke-width="1.9"/><circle cx="9.3" cy="13" r="1.5" fill="var(--teal)"/><circle cx="14.7" cy="13" r="1.5" fill="var(--teal)"/><path d="M12 7V4.2" stroke="var(--teal)" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="3.2" r="1.5" fill="var(--gold)"/><path d="M7.5 16.6h9" stroke="var(--teal)" stroke-width="1.6" stroke-linecap="round"/></svg><div>BotLab<small id="classLabel">AI &amp; robotics</small></div></div>
+  <button class="btn small ghost hidden" id="switchBtn" type="button">Switch player</button>
+</header>
+<main class="wrap">
+  <section id="nameView" class="hidden"><div class="center"><h1 id="nameTitle">What is your name?</h1></div>
+    <form class="card stack" id="nameForm"><label for="name">Your name</label><input id="name" type="text">
+      <div class="row" id="genderRow"><button type="button" class="gender" data-gender="girl"><span class="sws" data-set="girl"></span>Girl</button><button type="button" class="gender" data-gender="boy"><span class="sws" data-set="boy"></span>Boy</button></div>
+      <p class="note hidden" id="nameError"></p><button class="btn" type="submit" id="nameBtn">Check in (+1 point)</button></form>
+  </section>
+
+  <section id="lobbyView" class="hidden center">
+    <div class="card"><p class="pill" id="lobbyClass">Class</p><h1>You're in!</h1>
+      <p class="muted" id="lobbyName"></p><p class="big-code" id="lobbyCount">0</p><p class="muted">players joined</p><p class="muted" id="lobbyTotal"></p></div>
+  </section>
+
+  <section id="quizView" class="hidden">
+    <div class="scorebar">
+      <span class="me" id="qName">You</span>
+      <span id="qScore">0 pts</span>
+      <span id="qTotal" class="muted"></span>
+      <span id="qRank">#1</span>
+      <button class="btn small ghost" type="button" id="meBtn" style="flex:0 0 auto">My progress</button>
+    </div>
+    <div class="mascotLine">
+      <svg class="mascot happy" viewBox="0 0 132 132" aria-hidden="true">
+        <line x1="66" y1="27" x2="66" y2="15" stroke="#0e7c86" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="66" cy="12" r="6" fill="#e0a526"/><circle cx="66" cy="12" r="10" fill="#e0a526" opacity=".22"/>
+        <rect x="30" y="58" width="14" height="26" rx="7" fill="#0e7c86" class="arm-l" transform="rotate(-34 -20 40) translate(-6,-8)"/>
+        <rect x="88" y="58" width="14" height="26" rx="7" fill="#0e7c86" class="arm-r" transform="rotate(34 152 40) translate(6,-8)"/>
+        <rect x="20" y="26" width="92" height="78" rx="26" fill="#ffffff" stroke="#0e7c86" stroke-width="4"/>
+        <rect x="33" y="40" width="66" height="40" rx="16" fill="#e3f3f4"/>
+        <g class="eye" style="transform:scaleY(.35)"><ellipse cx="50" cy="60" rx="9" ry="10" fill="#0e7c86"/></g>
+        <g class="eye" style="transform:scaleY(.35)"><ellipse cx="82" cy="60" rx="9" ry="10" fill="#0e7c86"/></g>
+        <path d="M54 84 q12 12 24 0" stroke="#0e7c86" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <circle cx="34" cy="78" r="4" fill="#f2b8b5" opacity=".75"/><circle cx="98" cy="78" r="4" fill="#f2b8b5" opacity=".75"/>
+      </svg>
+      <div class="bubble">Nice one, Mina! +80 points. That puts you 2nd in 5A.</div>
+    </div>
+    <div class="card">
+      <p class="qnum" id="qNum">Question 1</p>
+      <p class="qtext" id="qText"></p>
+      <div class="timer"><span id="qBar" style="width:0%"></span></div>
+      <p class="muted" id="qTime">20s</p>
+      <div id="options"></div>
+      <p class="note hidden" id="feedback"></p>
+    </div>
+    <div class="card tight"><h3>Leaderboard</h3><ul class="lb" id="lb"></ul></div>
+  </section>
+
+  <section id="meView" class="hidden"><button class="btn small ghost" type="button" id="meBack">Back to the game</button></section>
+  <section id="endView" class="hidden center"><div class="card"><h1>Great game!</h1><p class="muted" id="endLine"></p><ul class="lb" id="endLb"></ul><button class="btn gold" type="button" id="meBtn2">My progress</button></div></section>
+  <p class="note bad hidden" id="fatal"></p>
+  <a class="pv-back" href="preview-1-mascot.html">Back to the join page preview</a>
+</main>
+<div class="pv-badge">Preview 1 of 3 - mascot</div>
+<script>try { localStorage.setItem('cq_player_482913', JSON.stringify({ token: 'preview-token', name: 'Mina' })); } catch (e) {}</script>
+<script src="../js/api.js"></script>
+<script>
+/* Preview only: the database calls are stubbed so nothing is written anywhere. */
+rpc = async function (fn) {
+  if (fn === 'qz_peek') {
+    return { code: '482913', class_name: '5A', theme: 'nectarine', status: 'question', players_count: 6,
+      palettes: [{ slot: 1, c1: '#f38181', c2: '#fce38a', c3: '#95e1d3', audience: 'girl' },
+                 { slot: 2, c1: '#0881a3', c2: '#ffd6a4', c3: '#fde9df', audience: 'boy' }] };
+  }
+  if (fn === 'qz_player_state') {
+    return { status: 'reveal', class_name: '5A', code: '482913', server_now: new Date().toISOString(),
+      name: 'Mina', score: 120, rank: 2, players_count: 6, class_total: 130,
+      palette: { c1: '#D7897F', c2: '#6398A9', c3: '#F9B95C' }, gender: 'girl',
+      leaderboard: [ { name: 'Youssef', score: 160 }, { name: 'Mina', score: 120, me: true },
+                     { name: 'Nour', score: 110 }, { name: 'Adam', score: 90 }, { name: 'Salma', score: 70 } ],
+      question: { position: 0, kind: 'mcq', body: 'Which part of the computer does the thinking?',
+        options: ['The screen', 'The processor (CPU)', 'The mouse', 'The keyboard'], seconds: 20 },
+      ends_at: null, my_choice: 1, my_correct: true, my_points: 80, correct_index: 1,
+      last_bonus: null, answered: 6 };
+  }
+  return {};
+};
+</script>
+<script src="../js/play.js"></script>
+</body>
+</html>
