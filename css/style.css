@@ -187,11 +187,15 @@ a,.foot a{color:var(--tealInk,var(--teal))}
 .classCircle{overflow:hidden;padding:8px}
 .classCircle.light{color:#10303a}
 @media (max-width:420px){ .classGrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px} }
-.ruleItem{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ruleItem{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ruleItem:last-child{border-bottom:none}
-.ruleItem .txt{flex:1;min-width:0;font-weight:600}
+.ruleItem .txt{flex:1 1 200px;min-width:0;font-weight:600}
 .ruleItem .txt small{display:block;color:var(--muted);font-weight:700;font-size:11px}
-.ruleItem .acts{display:flex;gap:6px;flex:0 0 auto}
+.ruleItem .acts{display:flex;gap:6px;flex:1 1 auto;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:560px){
+  .ruleItem .acts{justify-content:flex-start;width:100%;margin-top:2px}
+  .ruleItem .acts .btn.small{padding:8px 12px;font-size:14px}
+}
 .ruleItem.off .txt{opacity:.5;text-decoration:line-through}
 .rulesBox{counter-reset:rule}
 .rulesBox li{margin-bottom:10px;font-weight:700}
