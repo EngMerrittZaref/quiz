@@ -38,7 +38,7 @@
 
 /* ---------- C: circuit path ---------- */
 .cWrap{position:relative;padding-left:8px}
-.cPath{position:absolute;left:31px;top:16px;bottom:26px;width:4px;border-radius:4px;
+.cPath{position:absolute;left:31px;top:16px;bottom:66px;width:4px;border-radius:4px;
   background:repeating-linear-gradient(180deg,var(--teal) 0 10px,transparent 10px 18px);opacity:.45}
 .cStep{position:relative;display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
 .cNode{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
