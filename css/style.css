@@ -253,3 +253,15 @@ a,.foot a{color:var(--tealInk,var(--teal))}
   .setInput .btn.small{width:auto;padding:12px 14px}
   .setInput .saveBtn{grid-column:1 / -1;width:100%;padding:14px}
 }
+/* ---- student feed: what you earned and why ---- */
+.feedRow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;line-height:1.35}
+.feedRow:last-child{border-bottom:none}
+.feedRow b{flex:0 0 auto;min-width:46px;text-align:center;border-radius:999px;padding:2px 8px;font-size:13px;font-weight:900}
+.feedRow.plus b{background:#e8f8ee;color:#146c3a}
+.feedRow.minus b{background:#fdeeee;color:#8f2a2a}
+/* ---- monthly pick on the class screen ---- */
+.pickRow{display:flex;align-items:center;gap:12px;background:var(--gold-soft);border:2px solid var(--gold);border-radius:16px;padding:12px}
+.pickRow .avatar{width:44px;height:44px;font-size:18px;border-radius:14px;flex:0 0 auto}
+.pickName b{display:block;font-size:17px;line-height:1.2}
+.pickName small{display:block;color:var(--muted);font-weight:800;font-size:12px;margin-top:2px}
+.miniRow.on{background:var(--gold-soft);border-radius:10px;padding-left:8px;padding-right:8px}

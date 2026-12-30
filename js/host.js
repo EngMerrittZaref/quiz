@@ -335,6 +335,7 @@
   }
 
   function renderClass() {
+    loadMonth();
     var c = currentClass;
     $('className').textContent = c.name;
     var girls = c.students.filter(function (x) { return x.gender === 'girl'; }).length;
@@ -358,6 +359,45 @@
     renderQuestions();
     renderSessions();
     resetQuestionForm();
+  }
+
+  async function loadMonth() {
+    if (!currentClass) return;
+    try {
+      var d = await rpc('qz_month_view', { p_token: token, p_class_id: currentClass.id });
+      $('monthName').textContent = d.month;
+      var pick = (d.students || []).filter(function (x) { return x.id === d.pick_id; })[0];
+      var box = $('monthPick');
+      box.innerHTML = '';
+      if (!pick) {
+        box.innerHTML = '<p class="muted">No points this month yet.</p>';
+      } else {
+        var row = document.createElement('div');
+        row.className = 'pickRow';
+        row.appendChild(avatarFor(pick.name));
+        var nm = document.createElement('div');
+        nm.className = 'pickName';
+        var b = document.createElement('b'); b.textContent = pick.name;
+        var small = document.createElement('small'); small.textContent = 'Student of the month · ' + pick.points + ' points';
+        nm.appendChild(b); nm.appendChild(small);
+        row.appendChild(nm);
+        box.appendChild(row);
+      }
+      var list = $('monthList');
+      list.innerHTML = '';
+      var students = d.students || [];
+      if (!students.length) list.innerHTML = '<p class="muted">No students in this class yet.</p>';
+      students.forEach(function (st, i) {
+        var r = document.createElement('div');
+        r.className = 'miniRow' + (st.id === d.pick_id ? ' on' : '');
+        var l = document.createElement('span');
+        l.textContent = (i + 1) + '. ' + st.name;
+        var rt = document.createElement('small');
+        rt.textContent = st.points + ' pts';
+        r.appendChild(l); r.appendChild(rt);
+        list.appendChild(r);
+      });
+    } catch (ex) { /* the card stays quiet if this call fails */ }
   }
 
   function renderThemeRow() {

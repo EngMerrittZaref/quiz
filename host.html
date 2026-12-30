@@ -6,7 +6,7 @@
 <title>BotLab - Teacher</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230e7c86'/%3E%3Crect x='5' y='8' width='14' height='10' rx='3.5' fill='%23fff'/%3E%3Ccircle cx='9.6' cy='13' r='1.5' fill='%230e7c86'/%3E%3Ccircle cx='14.4' cy='13' r='1.5' fill='%230e7c86'/%3E%3Ccircle cx='12' cy='5.4' r='1.5' fill='%23e0a526'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230e7c86'/%3E%3Crect x='5' y='8' width='14' height='10' rx='3.5' fill='%23fff'/%3E%3Ccircle cx='9.6' cy='13' r='1.5' fill='%230e7c86'/%3E%3Ccircle cx='14.4' cy='13' r='1.5' fill='%230e7c86'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/style.css?v=2026-12-27b">
+<link rel="stylesheet" href="css/style.css?v=2026-12-30a">
 </head>
 <body>
 <header class="top">
@@ -181,6 +181,13 @@
       <button class="btn gold" type="button" id="startSessionBtn">Start a live session</button>
     </div>
 
+    <div class="card" id="monthCard">
+      <div class="split"><h2 style="margin:0">This month</h2><span class="pill gold" id="monthName"></span></div>
+      <p class="muted" style="margin:6px 0 10px">The student with the most points this month. One per class, worked out by the site.</p>
+      <div id="monthPick"></div>
+      <div id="monthList" style="margin-top:10px"></div>
+    </div>
+
     <div class="card">
       <div class="split"><h2 style="margin:0">Students</h2><span class="pill" id="studentCount">0</span></div>
       <p class="muted" style="margin:6px 0 10px">Tap a student to give a positive or negative mark. Their total updates right away.</p>
@@ -329,7 +336,7 @@
     <p class="note ok hidden" id="awardDone" style="margin-top:14px"></p>
   </div>
 </div>
-<script src="js/api.js?v=2026-12-27b"></script>
-<script src="js/host.js?v=2026-12-27b"></script>
+<script src="js/api.js?v=2026-12-30a"></script>
+<script src="js/host.js?v=2026-12-30a"></script>
 </body>
 </html>

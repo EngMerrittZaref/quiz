@@ -8,6 +8,28 @@
   var token = null, myName = null, state = null, answering = false, poll = null, viewingMe = false;
   var info = null;
 
+  var REASONS = {
+    'participation': 'participating',
+    'speaking': 'speaking',
+    'using technology well': 'using technology well',
+    'teamwork': 'working in a team',
+    'repeated keyboard/mouse pressing': 'pressing the keyboard or mouse repeatedly',
+    'moving around': 'moving around',
+    'talking out of turn': 'talking out of turn'
+  };
+  function reasonText(label) {
+    var k = String(label || '').trim().toLowerCase();
+    return REASONS[k] || k;
+  }
+  function markSentence(points, label) {
+    var n = Math.abs(points);
+    if (String(label || '').trim().toLowerCase() === 'check-in') {
+      return 'You checked in and earned ' + n + ' point' + (n === 1 ? '' : 's') + '.';
+    }
+    if (points > 0) return 'You got a bonus for ' + reasonText(label) + '.';
+    return 'You lost ' + n + ' point' + (n === 1 ? '' : 's') + ' for ' + reasonText(label) + '.';
+  }
+
   var views = ['nameView', 'lobbyView', 'quizView', 'endView', 'meView'];
   function view(name) {
     views.forEach(function (v) { $(v).classList.toggle('hidden', v !== name); });
@@ -135,7 +157,7 @@
       rec.innerHTML = (d.recent && d.recent.length) ? '' : '<p class="muted">No marks yet.</p>';
       (d.recent || []).forEach(function (r) {
         var row = document.createElement('div'); row.className = 'miniRow';
-        var l = document.createElement('span'); l.textContent = r.label;
+        var l = document.createElement('span'); l.textContent = markSentence(r.points, r.label);
         var rt = document.createElement('small'); rt.textContent = (r.points > 0 ? '+' : '') + r.points;
         row.appendChild(l); row.appendChild(rt); rec.appendChild(row);
       });
@@ -184,8 +206,8 @@
     note.className = 'note ' + (b.points > 0 ? 'ok' : 'bad');
     note.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;max-width:92%;box-shadow:0 10px 30px rgba(16,48,58,.25)';
     note.textContent = b.points > 0
-      ? '⭐ Bonus +' + b.points + ' from your teacher (' + b.reason + ')'
-      : '−' + Math.abs(b.points) + ' from your teacher (' + b.reason + ')';
+      ? '⭐ ' + markSentence(b.points, b.reason) + ' +' + b.points
+      : '− ' + markSentence(b.points, b.reason);
     document.body.appendChild(note);
     setTimeout(function () { note.remove(); }, 6000);
   }
@@ -207,6 +229,23 @@
     $('lobbyCount').textContent = state.players_count;
     $('lobbyTotal').textContent = (state.class_total === null || state.class_total === undefined)
       ? '' : 'Your total in this class: ' + state.class_total;
+  }
+
+  function renderFeed() {
+    var box = $('feedList');
+    if (!box) return;
+    var rows = (state && state.feed) || [];
+    box.innerHTML = rows.length ? '' : '<p class="muted">Nothing yet. Points you earn will appear here with the reason.</p>';
+    rows.forEach(function (m) {
+      var row = document.createElement('div');
+      row.className = 'feedRow ' + (m.points > 0 ? 'plus' : 'minus');
+      var sign = document.createElement('b');
+      sign.textContent = (m.points > 0 ? '+' : '') + m.points;
+      var t = document.createElement('span');
+      t.textContent = markSentence(m.points, m.label);
+      row.appendChild(sign); row.appendChild(t);
+      box.appendChild(row);
+    });
   }
 
   function renderEnd() {
@@ -237,7 +276,7 @@
     $('qName').innerHTML = '';
     $('qName').appendChild(avatarFor(state.name));
     $('qName').appendChild(document.createTextNode(' ' + state.name));
-    $('qScore').textContent = state.score + ' pts';
+    $('qScore').textContent = state.score + ' points';
     $('qTotal').textContent = (state.class_total === null || state.class_total === undefined)
       ? '' : 'total ' + state.class_total;
     $('qRank').textContent = '#' + state.rank + ' of ' + state.players_count;
@@ -281,6 +320,7 @@
       fb.className = 'note ok'; fb.textContent = 'Locked in! Wait for the answer.'; fb.classList.remove('hidden');
     }
     fillBoard($('lb'), state.leaderboard);
+    renderFeed();
     startTimer();
   }
 
