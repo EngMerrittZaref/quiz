@@ -378,7 +378,7 @@
         var nm = document.createElement('div');
         nm.className = 'pickName';
         var b = document.createElement('b'); b.textContent = pick.name;
-        var small = document.createElement('small'); small.textContent = 'Student of the month · ' + pick.points + ' points';
+        var small = document.createElement('small'); small.textContent = 'Student of the month · ' + pick.points + ' points this month';
         nm.appendChild(b); nm.appendChild(small);
         row.appendChild(nm);
         box.appendChild(row);
@@ -393,7 +393,7 @@
         var l = document.createElement('span');
         l.textContent = (i + 1) + '. ' + st.name;
         var rt = document.createElement('small');
-        rt.textContent = st.points + ' pts';
+        rt.textContent = st.points + ' pts this month';
         r.appendChild(l); r.appendChild(rt);
         list.appendChild(r);
       });
