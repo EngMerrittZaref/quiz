@@ -293,7 +293,7 @@ a,.foot a{color:var(--tealInk,var(--teal))}
 .cBody{flex:1;min-width:0;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow)}
 .cBody b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .cBody span{font-weight:800;font-size:15px;line-height:1.35;display:block}
-.cStep.last .cNode{border-color:var(--gold);background:var(--gold-soft);width:60px;height:60px;box-shadow:0 0 0 6px var(--gold-soft)}
+.cStep.last .cNode{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 6px var(--gold-soft)}
 .cStep.last .cBody{border-color:var(--gold);background:linear-gradient(135deg,#fffaf0,var(--gold-soft));border-width:3px}
 .cStep.last .cBody b{color:#8a5f00}
 .rulesIntro{text-align:center;margin:0 0 12px}
@@ -302,7 +302,6 @@ a,.foot a{color:var(--tealInk,var(--teal))}
   .cStep{gap:10px}
   .cStep:not(:last-child):before{left:20px;top:46px}
   .cNode{width:44px;height:44px}
-  .cStep.last .cNode{width:52px;height:52px}
   .cBody{padding:10px 12px}
   .cBody span{font-size:14.5px}
 }
