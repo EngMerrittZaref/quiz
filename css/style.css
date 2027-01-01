@@ -280,3 +280,7 @@ a,.foot a{color:var(--tealInk,var(--teal))}
   width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);padding:0}
 .gpill.girl{border-color:#f0b6c8;background:#fdeef3;color:#a8235a}
 .gpill.boy{border-color:#b9d4f2;background:#eaf2fd;color:#1c5aa8}
+@media (max-width:560px){
+  .pasteRow .pn{flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip}
+  .pasteRow .chip{flex:1 1 0;text-align:center;justify-content:center}
+}
