@@ -54,11 +54,11 @@
     cog: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/>'
   };
   var RULE_TOPICS = [
-    { re: /food|drink|eat/i, label: 'Food and drink', icon: 'cup' },
-    { re: /hand|speak|talk|voice|raise/i, label: 'Speaking', icon: 'hand' },
-    { re: /keyboard|mouse|press|click/i, label: 'Equipment', icon: 'keys' },
-    { re: /care|handle|part|component|computer/i, label: 'Care', icon: 'chip' },
-    { re: /screen|chair|things|leave|exit/i, label: 'Before you leave', icon: 'power' }
+    { re: /\b(food|drink|drinks|eat|eating)\b/i, label: 'Food and drink', icon: 'cup' },
+    { re: /\b(hand|hands|speak|speaking|talk|talking|voice|raise|raising)\b/i, label: 'Speaking', icon: 'hand' },
+    { re: /\b(keyboard|mouse|press|pressing|click|clicking)\b/i, label: 'Equipment', icon: 'keys' },
+    { re: /\b(care|handle|handling|part|parts|component|components|computer)\b/i, label: 'Care', icon: 'chip' },
+    { re: /\b(screen|chair|things|leave|leaving|exit|door)\b/i, label: 'Before you leave', icon: 'power' }
   ];
   function ruleIcon(name, colour) {
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
