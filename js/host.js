@@ -535,6 +535,98 @@
     } catch (ex) { showError($('ruleError'), ex.message); }
   });
 
+  var pasteRows = [];
+
+  function parsePaste(text) {
+    return String(text || '').split(/\r?\n/).map(function (line) {
+      var raw = line.trim();
+      if (!raw) return null;
+      var name = raw, gender = null;
+      var m = raw.match(/^(.*?)[\s,;:|\-\u2013\u2014]+(girl|boy|g|b|f|m)\.?\)?$/i)
+           || raw.match(/^(.*?)\s*\((girl|boy|g|b|f|m)\)$/i);
+      if (m) {
+        var tag = m[2].toLowerCase();
+        gender = (tag === 'g' || tag === 'girl' || tag === 'f') ? 'girl' : 'boy';
+        name = m[1].trim();
+      }
+      if (!name) return null;
+      return { name: name.slice(0, 24), gender: gender };
+    }).filter(Boolean);
+  }
+
+  function renderPaste() {
+    var box = $('pastePreview');
+    box.innerHTML = '';
+    var girls = 0, boys = 0, none = 0;
+    pasteRows.forEach(function (r) {
+      if (r.gender === 'girl') girls++;
+      else if (r.gender === 'boy') boys++;
+      else none++;
+    });
+    var head = document.createElement('p');
+    head.style.cssText = 'margin:0 0 8px;font-weight:800';
+    head.textContent = pasteRows.length + (pasteRows.length === 1 ? ' name' : ' names') + ' · ' + girls + ' girls · ' + boys + ' boys'
+      + (none ? ' · ' + none + ' with no mark' : '');
+    box.appendChild(head);
+    pasteRows.forEach(function (r) {
+      var row = document.createElement('div');
+      row.className = 'pasteRow' + (r.gender ? '' : ' unmarked');
+      var n = document.createElement('span');
+      n.className = 'pn';
+      n.textContent = r.name;
+      row.appendChild(n);
+      [['girl', 'G'], ['boy', 'B'], ['', 'no mark']].forEach(function (opt) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + ((r.gender || '') === opt[0] ? ' on' : '');
+        b.textContent = opt[1];
+        b.addEventListener('click', function () { r.gender = opt[0] || null; renderPaste(); });
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    });
+    box.classList.remove('hidden');
+    $('pasteAdd').classList.remove('hidden');
+    $('pasteAdd').textContent = 'Add ' + pasteRows.length + (pasteRows.length === 1 ? ' student' : ' students')
+      + ' to ' + (currentClass ? currentClass.name : 'this class');
+  }
+
+  $('pasteParse').addEventListener('click', function () {
+    pasteRows = parsePaste($('pasteNames').value);
+    hideError($('pasteNote'));
+    if (!pasteRows.length) {
+      $('pastePreview').classList.add('hidden');
+      $('pasteAdd').classList.add('hidden');
+      $('pasteNote').textContent = 'Paste one name per line first.';
+      $('pasteNote').className = 'note bad';
+      return;
+    }
+    renderPaste();
+  });
+
+  $('pasteAdd').addEventListener('click', async function () {
+    if (!pasteRows.length || !currentClass) return;
+    var btn = $('pasteAdd');
+    btn.disabled = true;
+    try {
+      var res = await rpc('qz_students_add_many', { p_token: token, p_class_id: currentClass.id, p_students: pasteRows });
+      var msg = res.added + (res.added === 1 ? ' student added.' : ' students added.');
+      if (res.skipped && res.skipped.length) msg += ' Already in the class: ' + res.skipped.join(', ') + '.';
+      $('pasteNames').value = '';
+      pasteRows = [];
+      $('pastePreview').classList.add('hidden');
+      $('pasteAdd').classList.add('hidden');
+      await openClass(currentClass.id);
+      $('pasteNote').textContent = msg;
+      $('pasteNote').className = 'note ok';
+    } catch (ex) {
+      $('pasteNote').textContent = ex.message;
+      $('pasteNote').className = 'note bad';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   function renderStudents() {
     var grid = $('studentGrid');
     grid.innerHTML = '';
@@ -561,8 +653,19 @@
         try { await rpc('qz_student_delete', { p_token: token, p_id: st.id }); await openClass(currentClass.id); }
         catch (ex) { alert(ex.message); }
       });
+      var gp = document.createElement('button');
+      gp.type = 'button';
+      gp.className = 'gpill ' + (st.gender || 'none');
+      gp.textContent = st.gender === 'girl' ? 'G' : (st.gender === 'boy' ? 'B' : '–');
+      gp.title = 'Tap to change: girl, boy, no mark';
+      gp.addEventListener('click', async function (ev) {
+        ev.stopPropagation();
+        var next = st.gender === 'girl' ? 'boy' : (st.gender === 'boy' ? '' : 'girl');
+        try { await rpc('qz_student_gender', { p_token: token, p_student_id: st.id, p_gender: next }); await openClass(currentClass.id); }
+        catch (ex) { alert(ex.message); }
+      });
       card.appendChild(avatarFor(st.name, st.palette_c1));
-      card.appendChild(nm); card.appendChild(tot); card.appendChild(rm);
+      card.appendChild(nm); card.appendChild(gp); card.appendChild(tot); card.appendChild(rm);
       card.addEventListener('click', function () { openAward(st, null); });
       grid.appendChild(card);
     });
