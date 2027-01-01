@@ -284,3 +284,25 @@ a,.foot a{color:var(--tealInk,var(--teal))}
   .pasteRow .pn{flex:1 1 100%;white-space:normal;overflow:visible;text-overflow:clip}
   .pasteRow .chip{flex:1 1 0;text-align:center;justify-content:center}
 }
+/* ---- lab rules as a path (student page) ---- */
+.cStep{position:relative;display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
+.cStep:not(:last-child):before{content:'';position:absolute;left:24px;top:52px;bottom:-14px;width:4px;border-radius:4px;
+  background:repeating-linear-gradient(180deg,var(--teal) 0 10px,transparent 10px 18px);opacity:.45}
+.cNode{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:#fff;border:3px solid var(--teal);z-index:1;box-shadow:0 4px 0 rgba(16,48,58,.1)}
+.cBody{flex:1;min-width:0;background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:var(--shadow)}
+.cBody b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.cBody span{font-weight:800;font-size:15px;line-height:1.35;display:block}
+.cStep.last .cNode{border-color:var(--gold);background:var(--gold-soft);width:60px;height:60px;box-shadow:0 0 0 6px var(--gold-soft)}
+.cStep.last .cBody{border-color:var(--gold);background:linear-gradient(135deg,#fffaf0,var(--gold-soft));border-width:3px}
+.cStep.last .cBody b{color:#8a5f00}
+.rulesIntro{text-align:center;margin:0 0 12px}
+.rulesIntro h2{margin:0 0 2px}
+@media (max-width:420px){
+  .cStep{gap:10px}
+  .cStep:not(:last-child):before{left:20px;top:46px}
+  .cNode{width:44px;height:44px}
+  .cStep.last .cNode{width:52px;height:52px}
+  .cBody{padding:10px 12px}
+  .cBody span{font-size:14.5px}
+}
